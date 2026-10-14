@@ -10,6 +10,7 @@
 auto bat{{item[0]}}
 iface bat{{item[0]}}
 	vrf ffnet
+	mtu 1288
 {% if item[0] | length > 2 %}
 	hwaddress f2:be:ef:{{item[0][0:2]}}:{{item[0][2:]}}:{{ "{:02}".format(item[1].server_id) }}
 {% else %}
