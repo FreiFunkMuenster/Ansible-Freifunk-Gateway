@@ -9,17 +9,10 @@ view "domaene-{{domaene[0]}}" {
 	};
 	include "/etc/bind/named.conf.tld";
 	include "/etc/bind/named.conf.local";
-	include "/etc/bind/named.conf.default-zones";
+	include "/etc/bind/named.conf.root-hints";
 	zone "servers.{{freifunk.kurzname}}." {
 		type master;
 		file "/etc/bind/db.servers.ffnet";
-		allow-transfer {
-			{{domaene[1].ffv4_network | ansible.utils.ipsubnet(28,0)}};
-		};
-	};
-	zone "services.{{freifunk.kurzname}}." {
-		type master;
-		file "/etc/bind/db.services.ffnet";
 		allow-transfer {
 			{{domaene[1].ffv4_network | ansible.utils.ipsubnet(28,0)}};
 		};
@@ -39,5 +32,5 @@ view "external-view" {
 	};
         include "/etc/bind/named.conf.tld";
 	include "/etc/bind/named.conf.local";
-	include "/etc/bind/named.conf.default-zones";
+	include "/etc/bind/named.conf.root-hints";
 };
