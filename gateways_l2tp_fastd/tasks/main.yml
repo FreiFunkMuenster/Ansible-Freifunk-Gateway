@@ -1,8 +1,8 @@
 ---
-- name: install fastd (vpn daemon) and haveged (entropy daemon)
+- name: Install fastd (vpn daemon) and haveged (entropy daemon)
   ansible.builtin.apt:
-    pkg: ['fastd', 'haveged']
-    update_cache: yes
+    pkg: ["fastd", "haveged"]
+    update_cache: true
     state: present
 
 - name: Get all enabled fastd instances
@@ -11,9 +11,9 @@
     /bin/ls -1 /etc/systemd/system/multi-user.target.wants/fastd@*.service | sed 's/.*fastd@\([0-9]*\)\.service/\1/'
   args:
     executable: bash
-  changed_when: False
-  failed_when: False
-  check_mode: no
+  changed_when: false
+  failed_when: false
+  check_mode: false
   register: _fastd_domain_instances
 
 - name: Get all fastd configs
@@ -22,133 +22,135 @@
     /bin/ls -1 /etc/fastd/
   args:
     executable: bash
-  changed_when: False
-  failed_when: False
-  check_mode: no
+  changed_when: false
+  failed_when: false
+  check_mode: false
   register: _fastd_domain_configs
 
 - name: Stop and disable obsolete fastd instances
   ansible.builtin.service:
     name: "fastd@{{ item }}.service"
-    enabled: no
+    enabled: false
     state: stopped
   with_items: "{{ _fastd_domain_instances.stdout_lines }}"
   when: domaenenliste is defined and item not in domaenenliste
 
-- name: remove obsolete fastd configs
+- name: Remove obsolete fastd configs
   ansible.builtin.file:
     path: /etc/fastd/{{ item }}
     state: absent
   with_items: "{{ _fastd_domain_configs.stdout_lines }}"
   when: domaenenliste is defined and item not in domaenenliste
 
-- name: create config directories
+- name: Create config directories
   ansible.builtin.file:
     path: /etc/fastd/{{ item.key }}
     state: directory
   with_dict: "{{ domaenenliste }}"
 
-- name: create keys directories
+- name: Create keys directories
   ansible.builtin.file:
     path: /etc/fastd/{{ item.key }}/keys
     state: directory
   with_dict: "{{ domaenenliste }}"
 
-- name: write private key to keyfile
+- name: Write private key to keyfile
   ansible.builtin.template:
     src: secret.key.j2
     dest: /etc/fastd/{{ item.key }}/keys/secret.key
     owner: root
     group: root
-    mode: 0600
+    mode: "0600"
   notify:
-    - restart fastd per domain
+    - Restart fastd per domain
   vars:
-    secretkey:  "{% if item.value.server_id == 2 %}{{ fastd_keys[item.key].gateway_a.secret }}{% elif item.value.server_id == 3 %}{{ fastd_keys[item.key].gateway_b.secret }}{% elif item.value.server_id == 4 %}{{ fastd_keys[item.key].gateway_c.secret }}{% elif item.value.server_id == 5 %}{{ fastd_keys[item.key].gateway_d.secret }}{% endif %}"
+    secretkey: "{% if item.value.server_id == 2 %}{{ fastd_keys[item.key].gateway_a.secret }}{% elif item.value.server_id == 3 %}{{ fastd_keys[item.key].gateway_b.secret
+      }}{% elif item.value.server_id == 4 %}{{ fastd_keys[item.key].gateway_c.secret }}{% elif item.value.server_id == 5 %}{{ fastd_keys[item.key].gateway_d.secret
+      }}{% endif %}"
   with_dict: "{{ domaenenliste }}"
 
-- name: create dummy peer directory
+- name: Create dummy peer directory
   ansible.builtin.file:
     path: /etc/fastd/{{ item.key }}/peers
     state: directory
   with_dict: "{{ domaenenliste }}"
 
-- name: create dummy peer
+- name: Create dummy peer
   ansible.builtin.template:
     src: dummy.j2
     dest: /etc/fastd/{{ item.key }}/peers/dummy
   with_dict: "{{ domaenenliste }}"
 
-- name: create config
+- name: Create config
   ansible.builtin.template:
     src: fastd.conf.j2
     dest: /etc/fastd/{{ item.key }}/fastd.conf
   notify:
-    - restart fastd per domain
+    - Restart fastd per domain
   with_dict: "{{ domaenenliste }}"
 
-- name: create verify directory
+- name: Create verify directory
   ansible.builtin.file:
     path: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/
     state: directory
 
-- name: create verify script (blacklisting)
+- name: Create verify script (blacklisting)
   ansible.builtin.template:
     src: blacklist.sh.j2
     dest: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/blacklist.sh
 
-- name: check if global blacklist exists
+- name: Check if global blacklist exists
   ansible.builtin.stat:
     path: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/blacklist
   register: blacklist_file
 
-- name: create global blacklist file (if not exists)
+- name: Create global blacklist file (if not exists)
   ansible.builtin.file:
     path: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/blacklist
     state: touch
   when: not blacklist_file.stat.exists
 
-- name: status.pl nach /root kopieren
+- name: Status.pl nach /root kopieren
   ansible.builtin.copy:
     src: status.pl
     dest: /root/status.pl
     owner: root
     group: root
-    mode: 0755
+    mode: "0755"
 
-- name: create folder for fastd@ service file
+- name: Create folder for fastd@ service file
   ansible.builtin.file:
     path: /etc/systemd/system/fastd@.service.d
     state: directory
-    mode: 0755
+    mode: "0755"
 
-- name: override fastd@ service
+- name: Override fastd@ service
   ansible.builtin.template:
     src: fastd@.service.override.j2
     dest: /etc/systemd/system/fastd@.service.d/ansible-managed.conf
   register: _domain_fastd_systemd
   notify:
-    - reread systemd configs
+    - Reread systemd configs
 
-- name: create folder for haveged service override file
+- name: Create folder for haveged service override file
   ansible.builtin.file:
     path: /etc/systemd/system/haveged.service.d
     state: directory
-    mode: 0755
+    mode: "0755"
 
-- name: override haveged service
+- name: Override haveged service
   ansible.builtin.template:
     src: haveged.service.override.j2
     dest: /etc/systemd/system/haveged.service.d/ansible-managed.conf
   register: _domain_fastd_systemd
   notify:
-    - reread systemd configs
+    - Reread systemd configs
 
-- name: enable fastd for each domain
+- name: Enable fastd for each domain
   ansible.builtin.systemd:
     name: fastd@{{ item.key }}
-    enabled: yes
-    masked: no
+    enabled: true
+    masked: false
   with_dict: "{{ domaenenliste }}"
   notify:
-    - restart fastd per domain
+    - Restart fastd per domain

@@ -1,11 +1,12 @@
+---
 - name: IPv4-Paketweiterleitung aktivieren
   ansible.posix.sysctl: name="net.ipv4.conf.all.forwarding" value=1 sysctl_set=yes state=present reload=yes sysctl_file=/etc/sysctl.d/ff-ip_forwarding.conf
 
 - name: IPv6-Paketweiterleitung aktivieren
   ansible.posix.sysctl: name="net.ipv6.conf.all.forwarding" value=1 sysctl_set=yes state=present reload=yes sysctl_file=/etc/sysctl.d/ff-ip_forwarding.conf
 
-- name: sysctl Reverse-Path-Filter default deaktivieren - Quellroute nicht prüfen
+- name: Sysctl Reverse-Path-Filter default deaktivieren - Quellroute nicht prüfen
   ansible.posix.sysctl: name="net.ipv4.conf.default.rp_filter" value=0 sysctl_set=yes state=present reload=yes sysctl_file=/etc/sysctl.d/ff-ip_forwarding.conf
 
-- name: sysctl Reverse-Path-Filter all deaktivieren - Quellroute nicht prüfen
+- name: Sysctl Reverse-Path-Filter all deaktivieren - Quellroute nicht prüfen
   ansible.posix.sysctl: name="net.ipv4.conf.all.rp_filter" value=0 sysctl_set=yes state=present reload=yes sysctl_file=/etc/sysctl.d/ff-ip_forwarding.conf

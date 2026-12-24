@@ -3,7 +3,7 @@
 - name: Ensure dependencies are installed.
   ansible.builtin.apt:
     name:
-      - golang 
+      - golang
       - sudo
     state: present
 
@@ -19,7 +19,7 @@
   ansible.builtin.git:
     repo: "https://github.com/FreifunkBremen/yanic"
     dest: "/var/lib/yanic/go/src/github.com/FreifunkBremen/yanic"
-#    version: "4261ad22882b9fa4b340b1bce51e39d916394303"
+    #    version: "4261ad22882b9fa4b340b1bce51e39d916394303"
     version: "fca254efea479a5636d8137d7aa28fa8eb9df111"
     force: true
     update: true
@@ -49,15 +49,15 @@
     dest: /lib/systemd/system/yanic.service
   register: yanicservice
 
-- name: daemon-reload to activate yanic service
+- name: Daemon-reload to activate yanic service
   ansible.builtin.systemd:
-    daemon_reload: yes
+    daemon_reload: true
   when: yanicservice.changed
 
-- name: enable service yanic and ensure it is not masked
+- name: Enable service yanic and ensure it is not masked
   ansible.builtin.systemd:
-    enabled: yes
-    masked: no
+    enabled: true
+    masked: false
     name: yanic
 
 - name: Create /var/log/yanic
@@ -66,7 +66,7 @@
     state: directory
     owner: yanic
     group: adm
-    mode: '2750'
+    mode: "2750"
 
 - name: Create /etc/yanic
   ansible.builtin.file:
@@ -74,4 +74,4 @@
     state: directory
     owner: root
     group: yanic
-    mode: '0755'
+    mode: "0755"

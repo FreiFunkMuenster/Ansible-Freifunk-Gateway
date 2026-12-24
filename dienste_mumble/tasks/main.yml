@@ -1,10 +1,10 @@
 ---
-- name: add key for mumble repo
+- name: Add key for mumble repo
   ansible.builtin.apt_key:
     keyserver: keyserver.ubuntu.com
-    id: 22C54CD5AAE0971730875E0285DECED27F05CF9E 
+    id: 22C54CD5AAE0971730875E0285DECED27F05CF9E
 
-- name: add mumble repo
+- name: Add mumble repo
   ansible.builtin.apt_repository:
     repo: "{{ item }}"
     state: present
@@ -16,14 +16,14 @@
 
 - name: Install Mumble-Server
   ansible.builtin.apt:
-    pkg: ['mumble-server']
-    update_cache: yes
+    pkg: ["mumble-server"]
+    update_cache: true
     state: present
 
-### TODO ### 
+### TODO ###
 # Funktioniert noch nicht!
 #
-#- name: configure Mumble Server
+# - name: configure Mumble Server
 #  expect:
 #    command: dpkg-reconfigure mumble-server
 #    responses:
@@ -31,24 +31,26 @@
 #      'Allow mumble-server to use higher priority?': "\n"
 #      'Password to set on SuperUser account:': '123456'
 
-- name: acme install
+- name: Acme install
   ansible.builtin.shell: wget -O -  https://get.acme.sh | sh
   args:
     creates: /root/.acme.sh/acme.sh
 
 - name: Create certificate
-  ansible.builtin.shell: '/root/.acme.sh/acme.sh --issue{% for domain in mumble.domains %} -d {{inventory_hostname_short}}.{{domain}}{% endfor %} --standalone {% if mumble.generateCertViaIpv6 %}--listen-v6 {% endif %}--cert-file /etc/ssl/cert.pem --key-file /etc/ssl/key.pem --ca-file /etc/ssl/ca.pem --fullchain-file /etc/ssl/fullchain.pem --reloadcmd "pkill murmurd -10" && touch /root/.certcreated'
+  ansible.builtin.shell: '/root/.acme.sh/acme.sh --issue{% for domain in mumble.domains %} -d {{ inventory_hostname_short }}.{{ domain }}{% endfor %} --standalone {%
+    if mumble.generateCertViaIpv6 %}--listen-v6 {% endif %}--cert-file /etc/ssl/cert.pem --key-file /etc/ssl/key.pem --ca-file /etc/ssl/ca.pem --fullchain-file /etc/ssl/fullchain.pem
+    --reloadcmd "pkill murmurd -10" && touch /root/.certcreated'
   args:
     creates: /root/.certcreated
 
 - name: Adjust permissions
   ansible.builtin.file:
     path: /etc/ssl/key.pem
-    mode: 0644
+    mode: "0644"
 
-- name: configure mumble-server
+- name: Configure mumble-server
   ansible.builtin.template:
     src: mumble-server.ini.j2
     dest: /etc/mumble-server.ini
   notify:
-    - restart mumble
+    - Restart mumble

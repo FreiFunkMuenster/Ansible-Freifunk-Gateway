@@ -18,8 +18,8 @@
     _uu_timer_calendar: "{{ _uu.timer_update }}"
   when: _uu.enabled
   notify:
-    - reload apt timers
-    - restart apt timers
+    - Reload apt timers
+    - Restart apt timers
 
 - name: Configure apt-daily-upgrade.timer
   ansible.builtin.template:
@@ -30,8 +30,8 @@
     _uu_timer_calendar: "{{ _uu.timer_upgrade }}"
   when: _uu.enabled
   notify:
-    - reload apt timers
-    - restart apt timers
+    - Reload apt timers
+    - Restart apt timers
 
 - name: Remove timer drop-ins
   ansible.builtin.file:
@@ -41,12 +41,12 @@
     - apt-daily
     - apt-daily-upgrade
   when: not _uu.enabled
-  notify: reload apt timers
+  notify: Reload apt timers
 
 - name: Make sure apt timers are enabled and running
   ansible.builtin.systemd:
     name: "{{ item }}"
-    enabled: yes
+    enabled: true
     state: started
   loop:
     - apt-daily.timer

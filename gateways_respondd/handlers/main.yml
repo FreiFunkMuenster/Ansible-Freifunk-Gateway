@@ -1,8 +1,9 @@
-- name: systemctl reload
+---
+- name: Systemctl reload
   ansible.builtin.shell: systemctl daemon-reload
 
-- name: restart respondd
+- name: Restart respondd
   ansible.builtin.service:
     name: respondd.service
     state: restarted
-    enabled: yes
+    enabled: true

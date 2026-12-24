@@ -1,5 +1,5 @@
 ---
-- name: restart networking
+- name: Restart networking
   ansible.builtin.service:
     name: networking
     state: restarted

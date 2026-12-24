@@ -1,9 +1,9 @@
 ---
-- name: reload apt timers
+- name: Reload apt timers
   ansible.builtin.systemd:
-    daemon_reload: yes
+    daemon_reload: true
 
-- name: restart apt timers
+- name: Restart apt timers
   ansible.builtin.systemd:
     name: "{{ item }}"
     state: restarted

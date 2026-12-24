@@ -18,7 +18,7 @@
       - python3-virtualenv
       - virtualenv
     state: present
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 3600
   when: domaenenliste is defined
 
@@ -37,7 +37,7 @@
 - name: Stop and disable obsolete td instances
   ansible.builtin.service:
     name: "tunneldigger@{{ item }}.service"
-    enabled: no
+    enabled: false
     state: stopped
   loop: "{{ _td_domain_instances.stdout_lines | default([]) }}"
   loop_control:
@@ -50,8 +50,8 @@
   ansible.builtin.git:
     repo: https://github.com/wlanslovenija/tunneldigger
     dest: /srv/tunneldigger
-    update: yes
-    force: yes
+    update: true
+    force: true
   when: domaenenliste is defined
   tags:
     - skip_ansible_lint
@@ -115,7 +115,7 @@
     src: tunneldigger.conf
     dest: /etc/modules-load.d/tunneldigger.conf
   when: domaenenliste is defined
-  notify: reload modules-load
+  notify: Reload modules-load
 
 - name: Deploy l2tp_broker.cfg for each domain
   ansible.builtin.template:
@@ -125,7 +125,7 @@
   loop_control:
     label: "domain {{ item.key }}"
   when: domaenenliste is defined
-  notify: restart tunneldigger per domain
+  notify: Restart tunneldigger per domain
 
 - name: Deploy tunneldigger@.service template file
   ansible.builtin.copy:
@@ -133,11 +133,11 @@
     dest: /etc/systemd/system/tunneldigger@.service
   register: _domain_td_systemd
   when: domaenenliste is defined
-  notify: restart tunneldigger per domain
+  notify: Restart tunneldigger per domain
 
 - name: Reload systemd
   ansible.builtin.systemd:
-    daemon_reload: yes
+    daemon_reload: true
   when:
     - domaenenliste is defined
     - _domain_td_systemd is defined
@@ -146,7 +146,7 @@
 - name: Enable all tunneldigger instances
   ansible.builtin.systemd:
     name: "tunneldigger@{{ item.key }}.service"
-    enabled: yes
+    enabled: true
   loop: "{{ domaenenliste | dict2items }}"
   loop_control:
     label: "tunneldigger@{{ item.key }}.service"

@@ -2,8 +2,8 @@
 
 - name: Install graphite
   ansible.builtin.apt:
-    pkg: ['graphite-web', 'graphite-carbon', 'uwsgi', 'uwsgi-plugin-python']
-    update_cache: yes
+    pkg: ["graphite-web", "graphite-carbon", "uwsgi", "uwsgi-plugin-python"]
+    update_cache: true
     state: present
 
 - name: Deploy local_settings.py
@@ -11,35 +11,35 @@
     src: local_settings.py.j2
     dest: /etc/graphite/local_settings.py
   notify:
-   - restart uwsgi
+    - Restart uwsgi
 
 - name: Start carbon-cache on startup
   ansible.builtin.lineinfile:
     dest: "/etc/default/graphite-carbon"
-    regexp: '^CARBON_CACHE_ENABLED='
-    line: 'CARBON_CACHE_ENABLED=true'
+    regexp: "^CARBON_CACHE_ENABLED="
+    line: "CARBON_CACHE_ENABLED=true"
 
 - name: Deploy carbon.conf
   ansible.builtin.template:
     src: carbon.conf.j2
     dest: /etc/carbon/carbon.conf
   notify:
-   - restart carbon-cache-instances
-   - restart carbon-relay
+    - Restart carbon-cache-instances
+    - Restart carbon-relay
 
 - name: Deploy storage-schemas.conf
   ansible.builtin.template:
     src: storage-schemas.conf.j2
     dest: /etc/carbon/storage-schemas.conf
   notify:
-   - restart carbon-cache-instances
+    - Restart carbon-cache-instances
 
 - name: Deploy graphite.ini
   ansible.builtin.template:
     src: graphite.ini
     dest: /etc/uwsgi/apps-available/graphite.ini
   notify:
-   - restart uwsgi
+    - Restart uwsgi
 
 - name: Enable graphite.ini
   ansible.builtin.file:
@@ -47,7 +47,7 @@
     dest: /etc/uwsgi/apps-enabled/graphite.ini
     state: link
   notify:
-   - restart uwsgi
+    - Restart uwsgi
 
 - name: Create database for graphite-web
   ansible.builtin.shell: "graphite-manage syncdb --noinput"
@@ -63,11 +63,11 @@
 
 - name: Ensure directories are owned by www-data
   ansible.builtin.file:
-    path: "{{item}}"
+    path: "{{ item }}"
     state: directory
     owner: www-data
     group: www-data
-    recurse: yes
+    recurse: true
   with_items:
     - "/usr/share/graphite-web"
     - "/var/log/graphite"
@@ -79,7 +79,7 @@
     dest: /lib/systemd/system/carbon-cache@.service
   register: _cc_systemd
   notify:
-   - restart carbon-cache-instances
+    - Restart carbon-cache-instances
 
 - name: Deploy carbon-relay.service template file
   ansible.builtin.copy:
@@ -87,9 +87,9 @@
     dest: /lib/systemd/system/carbon-relay.service
   register: _cr_systemd
   notify:
-   - restart carbon-relay
+    - Restart carbon-relay
 
-- name: reload systemd
+- name: Reload systemd
   ansible.builtin.shell: systemctl daemon-reload
   when: _cc_systemd.changed or _cr_systemd.changed
 
@@ -97,40 +97,40 @@
   ansible.builtin.service:
     name: "carbon-cache.service"
     state: stopped
-    enabled: no
+    enabled: false
 
 - name: Enable carbon-cache instances
   ansible.builtin.service:
-    name: "carbon-cache@{{item.name}}.service"
-    enabled: yes
+    name: "carbon-cache@{{ item.name }}.service"
+    enabled: true
   with_items:
-   - "{{graphite.cache_instances}}"
+    - "{{ graphite.cache_instances }}"
 
 - name: Get all enabled carbon-cache instances
   ansible.builtin.shell: '/bin/ls /etc/systemd/system/multi-user.target.wants/carbon-cache@* | /bin/grep -oE "carbon-cache@[^\.]+" | /bin/sed "s/carbon-cache@//g"'
-  changed_when: False
-  failed_when: False
-  check_mode: no
+  changed_when: false
+  failed_when: false
+  check_mode: false
   register: _cc_instances
 
 - name: Generate list with names of defined carbon-cache instances
   ansible.builtin.set_fact:
-    _cc_should_instances: "{{ graphite.cache_instances | map(attribute='name') | list}}"
+    _cc_should_instances: "{{ graphite.cache_instances | map(attribute='name') | list }}"
 
 - name: Stop and disable obsolete cc instances
   ansible.builtin.service:
-    name: "carbon-cache@{{item}}.service"
-    enabled: no
+    name: "carbon-cache@{{ item }}.service"
+    enabled: false
     state: stopped
-  with_items: "{{_cc_instances.stdout_lines}}"
+  with_items: "{{ _cc_instances.stdout_lines }}"
   when: item not in _cc_should_instances
   notify:
-   - restart carbon-relay
+    - Restart carbon-relay
 
 - name: Enable services
   ansible.builtin.service:
-    name: "{{item}}"
-    enabled: yes
+    name: "{{ item }}"
+    enabled: true
   with_items:
-   - "carbon-relay.service"
-   - "uwsgi.service"
+    - "carbon-relay.service"
+    - "uwsgi.service"

@@ -1,86 +1,86 @@
-- name: install bind9
+---
+- name: Install bind9
   ansible.builtin.apt:
     pkg: bind9
     state: present
 
-- name: deploy named.conf.local
+- name: Deploy named.conf.local
   ansible.builtin.template:
     src: named.conf.local.j2
     dest: /etc/bind/named.conf.local
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: deploy named.conf.options
-  ansible.builtin.template:
-    src=named.conf.options.j2 dest=/etc/bind/named.conf.options
+- name: Deploy named.conf.options
+  ansible.builtin.template: src=named.conf.options.j2 dest=/etc/bind/named.conf.options
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create named.conf.ffnet
+- name: Create named.conf.ffnet
   ansible.builtin.template:
     src: named.conf.ffnet.j2
     dest: /etc/bind/named.conf.ffnet
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create named.conf.tld
+- name: Create named.conf.tld
   ansible.builtin.template:
     src: named.conf.tld.j2
     dest: /etc/bind/named.conf.tld
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create named.conf
+- name: Create named.conf
   ansible.builtin.template:
     src: named.conf.j2
     dest: /etc/bind/named.conf
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own db file for gateway servers and backbone servers
+- name: Create own db file for gateway servers and backbone servers
   ansible.builtin.template:
     src: db.servers.ffnet.j2
     dest: /etc/bind/db.servers.ffnet
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own db file for each domain
+- name: Create own db file for each domain
   ansible.builtin.template:
     src: db.tld-template.j2
-    dest: /etc/bind/db.{{item.key}}
+    dest: /etc/bind/db.{{ item.key }}
   tags: debug
-  with_dict: "{{domains}}"
+  with_dict: "{{ domains }}"
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own db.servers. file for each domain
+- name: Create own db.servers. file for each domain
   ansible.builtin.template:
     src: db.servers.tld-template.j2
-    dest: /etc/bind/db.servers.{{item.key}}
+    dest: /etc/bind/db.servers.{{ item.key }}
   tags: debug
-  with_dict: "{{domains}}"
+  with_dict: "{{ domains }}"
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own db.backdoor. file for each domain
+- name: Create own db.backdoor. file for each domain
   ansible.builtin.template:
     src: db.backdoor.tld-template.j2
-    dest: /etc/bind/db.backdoor.{{item.key}}
+    dest: /etc/bind/db.backdoor.{{ item.key }}
   tags: debug
-  with_dict: "{{domains}}"
+  with_dict: "{{ domains }}"
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own db.services. file for each domain
+- name: Create own db.services. file for each domain
   ansible.builtin.template:
     src: db.services.tld-template.j2
-    dest: /etc/bind/db.services.{{item.key}}
+    dest: /etc/bind/db.services.{{ item.key }}
   tags: debug
-  with_dict: "{{domains}}"
+  with_dict: "{{ domains }}"
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own db file for each reverse zone
+- name: Create own db file for each reverse zone
   ansible.builtin.template:
     src: db.reverse-template.j2
     dest: /etc/bind/db.{{ item.key }}
@@ -88,9 +88,9 @@
   with_dict: "{{ reverse_dns }}"
   when: reverse_dns is defined
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own zonefiles for adittional subzones for each domain
+- name: Create own zonefiles for adittional subzones for each domain
   ansible.builtin.template:
     src: db.additionalsubzones.tld-template.j2
     dest: /etc/bind/db.{{item.0}}.{{item.1}}
@@ -100,25 +100,25 @@
     - "{{ domains }}"
   when: additional_subzones_for_all_tlds is defined
   notify:
-    - restart bind9
+    - Restart bind9
 
 - name: Deploy logrotate template file
   ansible.builtin.template:
     src: logrotate-bind.j2
     dest: /etc/logrotate.d/bind
 
-- name: knotendns.sh kopieren
+- name: Knotendns.sh kopieren
   ansible.builtin.template:
     src: knotendns.j2
     dest: /etc/bind/knotendns.sh
-    mode: 0755
+    mode: "0755"
 
 - name: Cronjob anlegen, der Skript ausführt
   ansible.builtin.cron:
-     name: run-dns-skript
-     job: "/etc/bind/knotendns.sh > /dev/null"
-     day: '*' 
-     hour: '*'
-     minute: '*/5'
-     state: present
-     user: root
+    name: run-dns-skript
+    job: "/etc/bind/knotendns.sh > /dev/null"
+    day: "*"
+    hour: "*"
+    minute: "*/5"
+    state: present
+    user: root

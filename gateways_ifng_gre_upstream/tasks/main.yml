@@ -1,15 +1,15 @@
 ---
-- name: let read interfaces from interfaces
+- name: Let read interfaces from interfaces
   ansible.builtin.lineinfile:
     dest: "/etc/network/interfaces"
     line: "source-directory /etc/network/interfaces.d/"
   notify:
-    - restart networking
+    - Restart networking
 
 - name: Create interfaces - gretap to ffi
   ansible.builtin.template:
     src: "gre_upstream.j2"
     dest: "/etc/network/interfaces.d/40_gre_upstream.cfg"
   notify:
-    - restart networking
+    - Restart networking
   when: ffi_tun is defined

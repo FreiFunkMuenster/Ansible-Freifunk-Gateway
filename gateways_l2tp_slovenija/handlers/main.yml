@@ -1,14 +1,15 @@
-- name: reload modules-load
+---
+- name: Reload modules-load
   ansible.builtin.systemd:
     name: systemd-modules-load
     state: restarted
-    daemon_reload: yes
+    daemon_reload: true
 
-- name: restart tunneldigger per domain
+- name: Restart tunneldigger per domain
   ansible.builtin.systemd:
     name: "tunneldigger@{{ item.key }}.service"
     state: restarted
-    enabled: yes
+    enabled: true
   loop: "{{ domaenenliste | dict2items }}"
   loop_control:
     label: "tunneldigger@{{ item.key }}.service"

@@ -1,65 +1,66 @@
-# install bind9 service 
+---
+# install bind9 service
 # ---
-- name: install bind9
+- name: Install bind9
   ansible.builtin.apt:
     pkg: bind9
     state: present
 
-- name: create folder for named logging
+- name: Create folder for named logging
   ansible.builtin.file:
     path: /var/log/named/
     state: directory
     owner: bind
     group: root
 
-- name: create folder for named slave zonefiles
+- name: Create folder for named slave zonefiles
   ansible.builtin.file:
     path: /var/lib/bind/slave
     state: directory
     owner: bind
     group: root
 
-- name: deploy named.conf.log
+- name: Deploy named.conf.log
   ansible.builtin.template: src=named.conf.log.j2 dest=/etc/bind/named.conf.log
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: deploy named.conf.options
+- name: Deploy named.conf.options
   ansible.builtin.template: src=named.conf.options.j2 dest=/etc/bind/named.conf.options
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create named.conf.ffnet
+- name: Create named.conf.ffnet
   ansible.builtin.template: src=named.conf.ffnet.j2 dest=/etc/bind/named.conf.ffnet
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create named.conf.tld
+- name: Create named.conf.tld
   ansible.builtin.template: src=named.conf.tld.j2 dest=/etc/bind/named.conf.tld
   notify:
-    - restart bind9
+    - Restart bind9
   when: is_external_nameserver is defined and is_external_nameserver
 
-- name: create named.conf
+- name: Create named.conf
   ansible.builtin.template: src=named.conf.j2 dest=/etc/bind/named.conf
   notify:
-    - restart bind9
+    - Restart bind9
 
-- name: create own db file for each subdomaene
-  ansible.builtin.template: src=db.ffnet.j2 dest=/etc/bind/db.domaene-{{item}}.ffnet
+- name: Create own db file for each subdomaene
+  ansible.builtin.template: src=db.ffnet.j2 dest=/etc/bind/db.domaene-{{ item }}.ffnet
   notify:
-    - restart bind9
+    - Restart bind9
     #  with_items: "{{domaenenliste | default([])}}"
   loop: "{{ domaenenliste.keys() | list }}"
   when: domaenenliste is defined
 
-- name: create folder for bind9.service file
+- name: Create folder for bind9.service file
   ansible.builtin.file: path=/etc/systemd/system/bind9.service.d state=directory mode=0755
 
-- name: copy bind9.service
+- name: Copy bind9.service
   ansible.builtin.copy: src=bind9.service dest=/etc/systemd/system/bind9.service.d/override.conf
   notify:
-    - reread systemd configs
+    - Reread systemd configs
 
 - name: Deploy logrotate template file
   ansible.builtin.template:
@@ -67,4 +68,3 @@
     dest: /etc/logrotate.d/bind
   when:
     - domaenenliste is defined
-

@@ -1,11 +1,11 @@
 ---
-- name: restart carbon-cache-instances
-  ansible.builtin.service: name="carbon-cache@{{item.name}}.service" state=restarted
+- name: Restart carbon-cache-instances
+  ansible.builtin.service: name="carbon-cache@{{ item.name }}.service" state=restarted
   with_items:
-   - "{{graphite.cache_instances}}"
+    - "{{ graphite.cache_instances }}"
 
-- name: restart carbon-relay
+- name: Restart carbon-relay
   ansible.builtin.service: name="carbon-relay" state=restarted
 
-- name: restart uwsgi
+- name: Restart uwsgi
   ansible.builtin.service: name=uwsgi.service state=restarted

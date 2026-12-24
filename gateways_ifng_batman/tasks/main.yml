@@ -1,27 +1,28 @@
+---
 # install package bridge-utils
-- name: bridge-utils-Paket installieren
+- name: Bridge-utils-Paket installieren
   ansible.builtin.apt:
-    pkg: ['bridge-utils', 'batctl']
+    pkg: ["bridge-utils", "batctl"]
 
 # creating batman interface
 - name: Create interfaces - batman file
   ansible.builtin.template: src="batman.j2" dest="/etc/network/interfaces.d/30_batman.cfg"
   notify:
-    - restart networking
+    - Restart networking
   when: domaenenliste is defined
 
 # create a br<domain> bridge interface for each domain
 - name: Create a bridge interface for each domain
   ansible.builtin.template: src=domain_bridge.j2 dest=/etc/network/interfaces.d/20_domain_bridge.cfg
   notify:
-    - restart networking
+    - Restart networking
   when: domaenenliste is defined
 
-#append line in interfaces file for reading additional config files
-- name: let read interfaces from interfaces
+# append line in interfaces file for reading additional config files
+- name: Let read interfaces from interfaces
   ansible.builtin.lineinfile: dest="/etc/network/interfaces" line="source-directory /etc/network/interfaces.d/"
   notify:
-    - restart networking
+    - Restart networking
   when: domaenenliste is defined
 
 - name: Drei Sekunden nach Kernelpanik automatisch neu starten

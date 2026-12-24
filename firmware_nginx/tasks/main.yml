@@ -1,26 +1,27 @@
-- name: install nginx
+---
+- name: Install nginx
   ansible.builtin.apt:
-    pkg: ['nginx', 'php5-fpm', 'unzip']
-    update_cache: no
+    pkg: ["nginx", "php5-fpm", "unzip"]
+    update_cache: false
     state: latest
 
-- name: create config directory
+- name: Create config directory
   ansible.builtin.file: name=/etc/nginx/sites-available/default.d state=directory
 
 - name: Create config file for blacklist
   ansible.builtin.copy: content="" dest=/etc/nginx/sites-available/default.d/blacklist force=no
 
-#- name: Create config file for each domain
+# - name: Create config file for each domain
 #  copy: content="" dest=/etc/nginx/sites-available/default.d/UmzugInDomaene{{item[0]}} force=no
 #  with_items:
 #    - "{{domaenen|dictsort}}"
 
-#- name: Create config file for each domain (legacy)
+# - name: Create config file for each domain (legacy)
 #  copy: content="" dest=/etc/nginx/sites-available/default.d/Domaene{{item[0]}} force=no
 #  with_items:
 #    - "{{domaenen|dictsort}}"
 
-- name: create letsencrypt directory
+- name: Create letsencrypt directory
   ansible.builtin.file: name=/var/www/letsencrypt state=directory
 
 - name: Install default nginx site for letsencrypt requests and https rewrite
@@ -37,26 +38,29 @@
   ansible.builtin.service: name=nginx state=restarted
   when: gendefconf.changed or actdefconf.changed
 
-- name: acme install
+- name: Acme install
   ansible.builtin.shell: wget -O -  https://get.acme.sh | sh
   args:
     creates: /root/.acme.sh/acme.sh
 
-#- name: Create certificate
+# - name: Create certificate
 #  shell: /root/.acme.sh/acme.sh --issue -d {{inventory_hostname_short}}.{{freifunk.domain}} -w /var/www/letsencrypt
 #  args:
 #    creates: /root/.acme.sh/{{inventory_hostname_short}}.{{freifunk.domain}}/ca.cer
 
 - name: Create certificate
-  ansible.builtin.shell: /root/.acme.sh/acme.sh --issue -d {{inventory_hostname_short}}.{{freifunk.domain}} -w /var/www/letsencrypt -d {{inventory_hostname_short}}.freifunk-muensterland.net -w /var/www/letsencrypt -d {{inventory_hostname_short}}.freifunk-muenster.de -w /var/www/letsencrypt -d {{inventory_hostname_short}}.freifunk-muensterland.org -w /var/www/letsencrypt
+  ansible.builtin.shell: /root/.acme.sh/acme.sh --issue -d {{ inventory_hostname_short }}.{{ freifunk.domain }} -w /var/www/letsencrypt -d
+    {{ inventory_hostname_short }}.freifunk-muensterland.net -w /var/www/letsencrypt -d {{ inventory_hostname_short }}.freifunk-muenster.de -w /var/www/letsencrypt
+    -d {{ inventory_hostname_short }}.freifunk-muensterland.org -w /var/www/letsencrypt
   args:
-    creates: /root/.acme.sh/{{inventory_hostname_short}}.{{freifunk.domain}}/ca.cer
+    creates: /root/.acme.sh/{{ inventory_hostname_short }}.{{ freifunk.domain }}/ca.cer
 
-- name: install cert to Nginx
-  ansible.builtin.shell: /root/.acme.sh/acme.sh --installcert -d {{inventory_hostname_short}}.{{freifunk.domain}} --keypath "/etc/ssl/key.pem" --fullchainpath "/etc/ssl/fullchain.pem" --reloadcmd "systemctl restart nginx"
+- name: Install cert to Nginx
+  ansible.builtin.shell: /root/.acme.sh/acme.sh --installcert -d {{ inventory_hostname_short }}.{{ freifunk.domain }} --keypath "/etc/ssl/key.pem" --fullchainpath
+    "/etc/ssl/fullchain.pem" --reloadcmd "systemctl restart nginx"
   args:
     creates: /etc/ssl/certs/key.pem
-  
+
 - name: Generate dhparams
   ansible.builtin.shell: openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
   args:
@@ -67,50 +71,50 @@
     src: default_ssl.j2
     dest: /etc/nginx/sites-available/default_ssl
   notify:
-    - restart nginx
+    - Restart nginx
 
 - name: Aktivate default ssl nginx site
   ansible.builtin.file: src=/etc/nginx/sites-available/default_ssl dest=/etc/nginx/sites-enabled/default_ssl state=link
   register: actsslconf
 
-- name: Reload nginx to activate default ssl nginx site 
+- name: Reload nginx to activate default ssl nginx site
   ansible.builtin.service: name=nginx state=restarted
   when: actsslconf.changed
 
 - name: Clone bootstrap and css files
   ansible.builtin.git: repo=https://github.com/FreiFunkMuenster/nodesmap-page.git dest=/opt/nodesmap force=yes
 
-- name: link nophp
+- name: Link nophp
   ansible.builtin.file:
     src: ../html
     dest: /var/www/html/nophp
     state: link
 
-- name: link css
+- name: Link css
   ansible.builtin.file:
     src: /opt/nodesmap/css
     dest: /var/www/html/css
     state: link
 
-- name: link js
+- name: Link js
   ansible.builtin.file:
     src: /opt/nodesmap/js
     dest: /var/www/html/js
     state: link
 
-- name: link fonts
+- name: Link fonts
   ansible.builtin.file:
     src: /opt/nodesmap/fonts
     dest: /var/www/html/fonts
     state: link
 
-- name: link icons
+- name: Link icons
   ansible.builtin.file:
     src: /opt/nodesmap/icons
     dest: /var/www/html/icons
     state: link
 
-- name: link logo
+- name: Link logo
   ansible.builtin.file:
     src: /opt/nodesmap/logo.svg
     dest: /var/www/html/logo.svg
@@ -121,26 +125,26 @@
     src: index.html.j2
     dest: /var/www/html/index.html
 
-- name: clone firmware downloader into /var/www/html/md-fw-dl
+- name: Clone firmware downloader into /var/www/html/md-fw-dl
   ansible.builtin.git: repo=https://github.com/FreiFunkMuenster/md-fw-dl.git dest=/var/www/html/md-fw-dl force=yes
 
-- name: create directory for h5ai
+- name: Create directory for h5ai
   ansible.builtin.file: name=/opt/h5ai state=directory
 
-- name: get h5ai
+- name: Get h5ai
   ansible.builtin.get_url:
     url: "https://release.larsjung.de/h5ai/h5ai-0.29.0.zip"
     dest: /opt/h5ai/h5ai-0.29.0.zip
   register: geth5ai
 
-- name: unarchive h5ai
+- name: Unarchive h5ai
   ansible.builtin.unarchive:
-    src: /opt/h5ai/h5ai-0.29.0.zip 
-    dest: /var/www/html 
-    remote_src: True
+    src: /opt/h5ai/h5ai-0.29.0.zip
+    dest: /var/www/html
+    remote_src: true
   when: geth5ai.changed
 
-- name: deploy h5ai config
+- name: Deploy h5ai config
   ansible.builtin.template:
     src: templates/options.json.j2
     dest: /var/www/html/_h5ai/private/conf/options.json

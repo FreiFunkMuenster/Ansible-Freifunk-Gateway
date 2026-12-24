@@ -1,30 +1,30 @@
 ---
-- name: let read interfaces from interfaces
+- name: Let read interfaces from interfaces
   ansible.builtin.lineinfile:
     dest: "/etc/network/interfaces"
     line: "source-directory /etc/network/interfaces.d/"
   notify:
-    - restart networking
+    - Restart networking
 
 - name: Konfig für die nat-Schnittstelle
   ansible.builtin.template:
     src: "vrf.j2"
     dest: "/etc/network/interfaces.d/00_vrf.cfg"
   notify:
-    - restart networking
+    - Restart networking
 
 - name: Konfig für vrfs im sysctl
   ansible.builtin.template:
     src: "sysctl.conf.j2"
     dest: "/etc/sysctl.d/ff-vrf.conf"
   notify:
-    - reload sysctl
+    - Reload sysctl
 
 - name: Create /etc/iproute2/rt_tables.d/ directory if it does not exist
   ansible.builtin.file:
     path: /etc/iproute2/rt_tables.d/
     state: directory
-    mode: '0755'
+    mode: "0755"
 
 - name: Patch VRF-Executor
   ansible.posix.patch:

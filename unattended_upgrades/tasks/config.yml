@@ -17,7 +17,7 @@
       Unbekannte Keys: {{ (unattended_upgrades | default({})).keys() | list | difference(unattended_upgrades_defaults.keys() | list) }}.
       Erlaubte Keys: {{ unattended_upgrades_defaults.keys() | list | sort }}.
       reboot_mode: {{ _uu_allowed_reboot_modes }}, mail_report: {{ _uu_allowed_mail_reports }}.
-    quiet: yes
+    quiet: true
 
 # Seed für gestaffelte Zeiten: vm_id, sonst stabiler Hash des Hostnamens
 - name: Warn about missing vm_id

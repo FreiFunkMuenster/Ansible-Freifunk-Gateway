@@ -1,11 +1,10 @@
 ---
-- name: restart fastd per domain
+- name: Restart fastd per domain
   ansible.builtin.systemd:
     name: fastd@{{ item.key }}.service
     state: restarted
   with_dict: "{{ domaenenliste }}"
 
-- name: reread systemd configs
+- name: Reread systemd configs
   ansible.builtin.systemd:
-    daemon_reload: yes
-
+    daemon_reload: true

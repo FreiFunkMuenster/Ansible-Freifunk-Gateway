@@ -1,31 +1,32 @@
-- name: css git clonen
+---
+- name: Css git clonen
   ansible.builtin.git: repo=https://github.com/FreiFunkMuenster/nodesmap-page.git dest=/opt/nodesmap force=yes
 
-- name: link css
-  ansible.builtin.file: 
+- name: Link css
+  ansible.builtin.file:
     src: /opt/nodesmap/css
     dest: /var/www/html/css
     state: link
 
-- name: link js
-  ansible.builtin.file: 
+- name: Link js
+  ansible.builtin.file:
     src: /opt/nodesmap/js
     dest: /var/www/html/js
     state: link
 
-- name: link fonts
-  ansible.builtin.file: 
+- name: Link fonts
+  ansible.builtin.file:
     src: /opt/nodesmap/fonts
     dest: /var/www/html/fonts
     state: link
 
-- name: link icons
+- name: Link icons
   ansible.builtin.file:
     src: /opt/nodesmap/icons
     dest: /var/www/html/icons
     state: link
 
-- name: index.html erzeugen
+- name: Index.html erzeugen
   ansible.builtin.template:
     src: index.html.j2
     dest: /var/www/html/index.html

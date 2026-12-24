@@ -1,8 +1,13 @@
 ---
-- ansible.builtin.import_tasks: config.yml
+- name: Konfiguration mit Defaults zusammenführen und prüfen
+  ansible.builtin.import_tasks: config.yml
   tags: always
 
-- ansible.builtin.import_tasks: install.yml
-- ansible.builtin.import_tasks: apt_conf.yml
-- ansible.builtin.import_tasks: timers.yml
-- ansible.builtin.import_tasks: reboot.yml
+- name: Paket unattended-upgrades installieren
+  ansible.builtin.import_tasks: install.yml
+- name: APT-Konfiguration für unattended-upgrades
+  ansible.builtin.import_tasks: apt_conf.yml
+- name: Timer apt-daily und apt-daily-upgrade konfigurieren
+  ansible.builtin.import_tasks: timers.yml
+- name: Wöchentlichen Neustart konfigurieren
+  ansible.builtin.import_tasks: reboot.yml

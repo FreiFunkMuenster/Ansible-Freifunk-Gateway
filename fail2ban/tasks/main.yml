@@ -1,27 +1,28 @@
-- name: install fail2ban
+---
+- name: Install fail2ban
   ansible.builtin.apt:
-    pkg: ['fail2ban']
+    pkg: ["fail2ban"]
     state: present
 
-- name: generate default.local
-  ansible.builtin.template: 
+- name: Generate default.local
+  ansible.builtin.template:
     src: default.local.j2
     dest: /etc/fail2ban/jail.d/default.local
   notify:
-    - "restart fail2ban"
+    - "Restart fail2ban"
 
-- name: check if rsyslog is installed
+- name: Check if rsyslog is installed
   ansible.builtin.command: which rsyslogd
   register: rsyslog_check
   ignore_errors: true
 
-- name: set fail2ban lookup-method by setting fact for backend_systemd
+- name: Set fail2ban lookup-method by setting fact for backend_systemd
   ansible.builtin.set_fact:
     backend_systemd: "{{ rsyslog_check.rc != 0 }}"
 
-- name: generate sshd.local
-  ansible.builtin.template: 
+- name: Generate sshd.local
+  ansible.builtin.template:
     src: sshd.local.j2
     dest: /etc/fail2ban/jail.d/sshd.local
   notify:
-    - "restart fail2ban"
+    - "Restart fail2ban"

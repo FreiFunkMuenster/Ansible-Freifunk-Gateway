@@ -1,8 +1,7 @@
 ---
-# Einrichtung von IP Forwarding 
+# Einrichtung von IP Forwarding
 
-- name: deploy tunearpcache.conf
+- name: Deploy tunearpcache.conf
   ansible.builtin.template: src=tunearpcache.conf.j2 dest=/etc/sysctl.d/ff-tunearpcache.conf
   notify:
-    - restart sysctl
-
+    - Restart sysctl

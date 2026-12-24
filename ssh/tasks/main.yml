@@ -12,4 +12,4 @@
     dest: /etc/ssh/sshd_config
     regexp: "^[#]?PasswordAuthentication"
     line: "PasswordAuthentication no"
-  notify: reload sshd
+  notify: Reload sshd

@@ -1,7 +1,5 @@
 ---
-# Globale Handler Definitioen 
+# Globale Handler Definitioen
 
-- name: restart sysctl 
-  ansible.builtin.shell: "sysctl --system" 
-
-
+- name: Restart sysctl
+  ansible.builtin.shell: "sysctl --system"

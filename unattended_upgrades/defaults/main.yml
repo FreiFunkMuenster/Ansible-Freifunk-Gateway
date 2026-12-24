@@ -30,7 +30,7 @@ unattended_upgrades_defaults:
 
   # --- Mail (leer = aus) ---
   mail: ""
-  mail_report: "only-on-error"   # always | on-change | only-on-error
+  mail_report: "only-on-error" # always | on-change | only-on-error
 
   # --- Reboot ---
   # none        = nie automatisch rebooten (nur /run/reboot-required wird gesetzt)

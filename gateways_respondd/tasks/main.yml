@@ -1,34 +1,34 @@
 ---
 - name: Install dependencies
   ansible.builtin.apt:
-    pkg: ['python3', 'ethtool', 'lsb-release' ]
+    pkg: ["python3", "ethtool", "lsb-release"]
     state: present
 
 - name: Clone mesh-announce repo
   ansible.builtin.git:
     repo: https://github.com/FreiFunkMuenster/mesh-announce.git
     dest: /opt/mesh-announce
-    clone: yes
-    update: yes
-    force: yes
+    clone: true
+    update: true
+    force: true
     version: "vrf"
-  notify: restart respondd
+  notify: Restart respondd
 
-- name: create configuration
+- name: Create configuration
   ansible.builtin.template:
     src: respondd.conf.j2
     dest: /opt/mesh-announce/respondd.conf
-  notify: restart respondd
+  notify: Restart respondd
 
-- name: create systemd file
+- name: Create systemd file
   ansible.builtin.template:
     src: respondd.service.j2
     dest: /etc/systemd/system/respondd.service
-  notify: systemctl reload
+  notify: Systemctl reload
 
-- name: enable respondd
+- name: Enable respondd
   ansible.builtin.systemd:
     name: respondd
-    enabled: yes
-    masked: no
-  notify: systemctl reload
+    enabled: true
+    masked: false
+  notify: Systemctl reload

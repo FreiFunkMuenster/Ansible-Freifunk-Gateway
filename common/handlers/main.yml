@@ -1,7 +1,8 @@
-- name: reload resolv config
+---
+- name: Reload resolv config
   ansible.builtin.command: resolvconf -u
 
-- name: restart journald
+- name: Restart journald
   ansible.builtin.systemd:
     name: systemd-journald
     state: restarted

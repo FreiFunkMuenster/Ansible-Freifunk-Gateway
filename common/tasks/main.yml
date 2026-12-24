@@ -4,12 +4,12 @@
 - name: Enable syntax highlighting in vim by default
   ansible.builtin.lineinfile:
     dest: ~/.vimrc
-    regexp: '^syntax '
-    line: 'syntax on'
+    regexp: "^syntax "
+    line: "syntax on"
     owner: root
     group: root
-    mode: 0644
-    create: yes
+    mode: "0644"
+    create: true
 
 - name: Update .bash_profile file
   ansible.builtin.template:
@@ -23,7 +23,7 @@
   ansible.builtin.lineinfile:
     dest: /etc/apt/sources.list
     state: absent
-    regexp: 'cdrom'
+    regexp: "cdrom"
 
 - name: Prüfe ob ein Swapfile angelegt werden muss
   ansible.builtin.set_fact:
@@ -35,7 +35,7 @@
     dest: /proc/swaps
     regexp: "^/swap.img\\s"
     state: absent
-  check_mode: yes
+  check_mode: true
   changed_when: false
   register: swapfile_in_use
   when: swapfile_required is defined
@@ -68,16 +68,41 @@
     line: "/swap.img none swap sw 0 0"
   when: swapfile_required is defined
 
-- name: install common packages
+- name: Install common packages
   ansible.builtin.apt:
-    name: ['vim', 'wget', 'vnstat', 'tmux', 'pastebinit', 'htop', 'jnettop', 'iotop', 'tcpdump', 'screen', 'strace', 'socat', 'dnsutils', 'host', 
-    'apt-transport-https', 'tshark', 'dwdiff', 'molly-guard', 'git', 'iperf3', 'mtr-tiny', 'dhcpdump', 'dhcping', 'irqbalance', 'build-essential', 'ethtool']
-    update_cache: yes
+    name:
+      - "vim"
+      - "wget"
+      - "vnstat"
+      - "tmux"
+      - "pastebinit"
+      - "htop"
+      - "jnettop"
+      - "iotop"
+      - "tcpdump"
+      - "screen"
+      - "strace"
+      - "socat"
+      - "dnsutils"
+      - "host"
+      - "apt-transport-https"
+      - "tshark"
+      - "dwdiff"
+      - "molly-guard"
+      - "git"
+      - "iperf3"
+      - "mtr-tiny"
+      - "dhcpdump"
+      - "dhcping"
+      - "irqbalance"
+      - "build-essential"
+      - "ethtool"
+    update_cache: true
 
-- name: uninstall unneeded packages
+- name: Uninstall unneeded packages
   ansible.builtin.apt:
-    pkg: ['rpcbind']
-    update_cache: yes
+    pkg: ["rpcbind"]
+    update_cache: true
     state: absent
 
 - name: Unterstützung für deutsche Sprache aktivieren
@@ -86,21 +111,21 @@
 - name: "Get all files in /etc/logrotate.d/"
   ansible.builtin.raw: find /etc/logrotate.d/ -type f
   register: logrotate_files
-  check_mode: no
-  changed_when: False
+  check_mode: false
+  changed_when: false
 
 - name: "Update logrotate cycle in /etc/logrotate.d/"
   ansible.builtin.replace:
     dest: "{{ item }}"
-    regexp: 'daily|weekly|monthly'
-    replace: '{{ logrotate.cycle }}'
+    regexp: "daily|weekly|monthly"
+    replace: "{{ logrotate.cycle }}"
   with_items: "{{ logrotate_files.stdout_lines }}"
 
 - name: "Update logrotate count in /etc/logrotate.d/"
   ansible.builtin.replace:
     dest: "{{ item }}"
-    regexp: 'rotate[ \t]+[0-9]+'
-    replace: 'rotate {{ logrotate.count }}'
+    regexp: "rotate[ \\t]+[0-9]+"
+    replace: "rotate {{ logrotate.count }}"
   with_items: "{{ logrotate_files.stdout_lines }}"
 
 - name: Logrotate Rotationszyklus und Anzahl anpassen
@@ -126,15 +151,16 @@
     path: /etc/systemd/journald.conf
   register: journald_conf
 
-- name: journald-Logging zeitlich beschränken
+- name: Journald-Logging zeitlich beschränken
   ansible.builtin.lineinfile:
     dest: /etc/systemd/journald.conf
     regexp: "^[#]?MaxRetentionSec"
-    line: "MaxRetentionSec={{ logrotate.cycle | lower | replace('daily',1) | replace('weekly',7) | replace('monthly',30) | replace('yearly',365) | int * logrotate.count | int }}day"
+    line: "MaxRetentionSec={{ logrotate.cycle | lower | replace('daily', 1) | replace('weekly', 7) | replace('monthly', 30) | replace('yearly', 365) | int * logrotate.count
+      | int }}day"
   when: journald_conf.stat.exists
-  notify: restart journald
+  notify: Restart journald
 
-- name: vnstat Bandbreiten limit auf 1000 Mbit erhöhen.
+- name: Vnstat Bandbreiten limit auf 1000 Mbit erhöhen.
   ansible.builtin.lineinfile:
     dest: /etc/vnstat.conf
     regexp: "^MaxBandwidth"

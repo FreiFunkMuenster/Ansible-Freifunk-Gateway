@@ -6,14 +6,14 @@
   ansible.builtin.template: src="gretap.j2" dest="/etc/network/interfaces.d/25_gretap.cfg"
   register: templating_result
   notify:
-    - restart networking
+    - Restart networking
   when: domaenenliste is defined
 
-#append line in interfaces file for reading additional config files
-- name: let read interfaces from interfaces
+# append line in interfaces file for reading additional config files
+- name: Let read interfaces from interfaces
   ansible.builtin.lineinfile: dest="/etc/network/interfaces" line="source-directory /etc/network/interfaces.d/"
   notify:
-    - restart networking
+    - Restart networking
   when: domaenenliste is defined
 
 - name: Patch TUNNEL-Executor

@@ -1,10 +1,11 @@
-- name: install nginx
+---
+- name: Install nginx
   ansible.builtin.apt:
-    pkg: ['nginx']
-    update_cache: yes
+    pkg: ["nginx"]
+    update_cache: true
     state: latest
 
-- name: create letsencrypt directory
+- name: Create letsencrypt directory
   ansible.builtin.file:
     name: /var/www/letsencrypt
     state: directory
@@ -28,21 +29,23 @@
     state: restarted
   when: gendefconf.changed or actdefconf.changed
 
-- name: acme install
+- name: Acme install
   ansible.builtin.shell: wget -O -  https://get.acme.sh | sh
   args:
     creates: /root/.acme.sh/acme.sh
 
 - name: Create certificate
-  ansible.builtin.shell: /root/.acme.sh/acme.sh --issue{%if graphite is defined %} -d {{graphite.nginx.host_name}}{% endif %}{%if grafana is defined %} -d {{grafana.nginx.host_name}}{% endif %} -w /var/www/letsencrypt
+  ansible.builtin.shell: /root/.acme.sh/acme.sh --issue{%if graphite is defined %} -d {{ graphite.nginx.host_name }}{% endif %}{%if grafana is defined %} -d
+    {{ grafana.nginx.host_name }}{% endif %} -w /var/www/letsencrypt
   args:
-    creates: /root/.acme.sh/{{graphite.nginx.host_name}}/ca.cer
+    creates: /root/.acme.sh/{{ graphite.nginx.host_name }}/ca.cer
 
-- name: install cert to Nginx
-  ansible.builtin.shell: /root/.acme.sh/acme.sh --installcert{%if graphite is defined %} -d {{graphite.nginx.host_name}}{% endif %}{%if grafana is defined %} -d {{grafana.nginx.host_name}}{% endif %} --keypath "/etc/ssl/key.pem" --fullchainpath "/etc/ssl/fullchain.pem" --reloadcmd "systemctl restart nginx"
+- name: Install cert to Nginx
+  ansible.builtin.shell: /root/.acme.sh/acme.sh --installcert{%if graphite is defined %} -d {{ graphite.nginx.host_name }}{% endif %}{%if grafana is defined %} -d
+    {{ grafana.nginx.host_name }}{% endif %} --keypath "/etc/ssl/key.pem" --fullchainpath "/etc/ssl/fullchain.pem" --reloadcmd "systemctl restart nginx"
   args:
     creates: /etc/ssl/certs/key.pem
-  
+
 - name: Generate dhparams
   ansible.builtin.shell: openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
   args:
@@ -53,7 +56,7 @@
     src: templates/default_ssl.j2
     dest: /etc/nginx/sites-available/default_ssl
   notify:
-    - restart nginx
+    - Restart nginx
 
 - name: Aktivate default ssl nginx site
   ansible.builtin.file:

@@ -1,15 +1,16 @@
-- name: ensure dependencies are installed.
+---
+- name: Ensure dependencies are installed.
   ansible.builtin.apt:
     name:
       - nginx
       - unzip
     state: present
 
-- name: meshviewer-build.zip herunterladen
+- name: Meshviewer-build.zip herunterladen
   ansible.builtin.get_url:
     url: https://github.com/freifunk/meshviewer/releases/download/{{ meshviewer.version }}/meshviewer-build.zip
     dest: /opt/meshviewer-{{ meshviewer.version }}.zip
-    mode: '0644'
+    mode: "0644"
   register: meshviewer_download
 
 - name: Verzeichnis /opt/meshviewer löschen, wenn neuer Download erfolgt
@@ -18,16 +19,16 @@
     state: absent
   when: meshviewer_download.changed
 
-- name: create meshviewer directory if not existent
+- name: Create meshviewer directory if not existent
   ansible.builtin.file:
     path: /opt/meshviewer
     state: directory
 
-- name: meshviewer-build.zip entpacken
+- name: Meshviewer-build.zip entpacken
   ansible.builtin.unarchive:
     src: /opt/meshviewer-{{ meshviewer.version }}.zip
     dest: /opt/meshviewer
-    remote_src: yes
+    remote_src: true
   when: meshviewer_download.changed
 
 - name: Deploy config.json
@@ -39,9 +40,9 @@
   ansible.builtin.git:
     repo: https://github.com/freifunk/device-pictures.git
     dest: /opt/device-pictures
-    update: yes
+    update: true
 
-- name: create letsencrypt directory
+- name: Create letsencrypt directory
   ansible.builtin.file:
     name: /var/www/letsencrypt
     state: directory
@@ -65,21 +66,22 @@
     state: restarted
   when: gendefconf.changed or actdefconf.changed
 
-- name: acme install
+- name: Acme install
   ansible.builtin.shell: wget -O -  https://get.acme.sh | sh
   args:
     creates: /root/.acme.sh/acme.sh
 
 - name: Create certificate
-  ansible.builtin.shell: /root/.acme.sh/acme.sh --issue --server letsencrypt -d {{inventory_hostname_short}}.{{freifunk.domain}} -w /var/www/letsencrypt
+  ansible.builtin.shell: /root/.acme.sh/acme.sh --issue --server letsencrypt -d {{ inventory_hostname_short }}.{{ freifunk.domain }} -w /var/www/letsencrypt
   args:
-    creates: /root/.acme.sh/{{inventory_hostname_short}}.{{freifunk.domain}}_ecc/ca.cer
+    creates: /root/.acme.sh/{{ inventory_hostname_short }}.{{ freifunk.domain }}_ecc/ca.cer
 
-- name: install cert to Nginx
-  ansible.builtin.shell: /root/.acme.sh/acme.sh --installcert -d {{inventory_hostname_short}}.{{freifunk.domain}} --keypath "/etc/ssl/key.pem" --fullchainpath "/etc/ssl/fullchain.pem" --reloadcmd "systemctl restart nginx"
+- name: Install cert to Nginx
+  ansible.builtin.shell: /root/.acme.sh/acme.sh --installcert -d {{ inventory_hostname_short }}.{{ freifunk.domain }} --keypath "/etc/ssl/key.pem" --fullchainpath
+    "/etc/ssl/fullchain.pem" --reloadcmd "systemctl restart nginx"
   args:
     creates: /etc/ssl/certs/key.pem
-  
+
 - name: Generate dhparams
   ansible.builtin.shell: openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
   args:
@@ -87,10 +89,10 @@
 
 - name: Create nginx caching dirs for tiles caching
   ansible.builtin.file:
-    path: "{{item.path}}"
+    path: "{{ item.path }}"
     state: directory
   with_items:
-    - "{{nginx_tiles_cache.cache_locations}}"
+    - "{{ nginx_tiles_cache.cache_locations }}"
   when: nginx_tiles_cache is defined and "cache_locations" in nginx_tiles_cache
 
 - name: Define cache in nginx.conf
@@ -100,7 +102,7 @@
     insertafter: "^[\t ]*http[\t ]*\\{"
     dest: /etc/nginx/nginx.conf
   notify:
-    - restart nginx
+    - Restart nginx
 
 - name: Define include for tiles cache in nginx.conf
   ansible.builtin.lineinfile:
@@ -109,7 +111,7 @@
     insertafter: "^[\t ]*http[\t ]*\\{"
     dest: /etc/nginx/nginx.conf
   notify:
-    - restart nginx
+    - Restart nginx
   when: nginx_tiles_cache is defined
 
 - name: Deploy tiles_cache.conf
@@ -117,7 +119,7 @@
     src: tiles_cache.conf.j2
     dest: /etc/nginx/tiles_cache.conf
   notify:
-    - restart nginx
+    - Restart nginx
   when: nginx_tiles_cache is defined
 
 - name: Deploy default ssl nginx site
@@ -125,7 +127,7 @@
     src: default_ssl.j2
     dest: /etc/nginx/sites-available/default_ssl
   notify:
-    - restart nginx
+    - Restart nginx
 
 - name: Aktivate default ssl nginx site
   ansible.builtin.file:
@@ -140,13 +142,13 @@
     state: restarted
   when: actsslconf.changed
 
-- name: link meshviewer
+- name: Link meshviewer
   ansible.builtin.file:
     src: /opt/meshviewer/
     dest: /var/www/html/map
     state: link
 
-- name: link device-pictures
+- name: Link device-pictures
   ansible.builtin.file:
     src: /opt/device-pictures/pictures-svg/
     dest: /var/www/html/pictures-svg

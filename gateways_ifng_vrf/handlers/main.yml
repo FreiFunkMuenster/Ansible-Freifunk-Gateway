@@ -1,6 +1,7 @@
 ---
-- name: restart networking
-  ansible.builtin.shell: systemctl restart networking; if systemctl -q is-active isc-dhcp-server; then systemctl restart isc-dhcp-server; fi; if systemctl -q is-active kea-dhcp4.service; then systemctl restart kea-dhcp4.service; fi; if systemctl -q is-active tunneldigger; then systemctl restart tunneldigger; fi
+- name: Restart networking
+  ansible.builtin.shell: systemctl restart networking; if systemctl -q is-active isc-dhcp-server; then systemctl restart isc-dhcp-server; fi; if systemctl -q
+    is-active kea-dhcp4.service; then systemctl restart kea-dhcp4.service; fi; if systemctl -q is-active tunneldigger; then systemctl restart tunneldigger; fi
 
-- name: reload sysctl
+- name: Reload sysctl
   ansible.builtin.shell: sysctl -p /etc/sysctl.d/ff-vrf.conf

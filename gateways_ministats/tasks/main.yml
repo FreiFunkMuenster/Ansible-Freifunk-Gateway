@@ -1,10 +1,11 @@
-- name: install vnstat, vnstati and nginx
+---
+- name: Install vnstat, vnstati and nginx
   ansible.builtin.apt:
-    pkg: ['nginx', 'vnstat', 'vnstati']
-    update_cache: no
+    pkg: ["nginx", "vnstat", "vnstati"]
+    update_cache: false
     state: latest
 
-- name: Install default nginx site 
+- name: Install default nginx site
   ansible.builtin.template:
     src: templates/default.j2
     dest: /etc/nginx/sites-available/default
@@ -27,33 +28,33 @@
   ansible.builtin.git:
     repo: https://github.com/FreiFunkMuenster/nodesmap-page.git
     dest: /opt/nodesmappage
-    force: yes
+    force: true
 
-- name: link css
+- name: Link css
   ansible.builtin.file:
     src: /opt/nodesmappage/css
     dest: /var/www/html/css
     state: link
 
-- name: link js
+- name: Link js
   ansible.builtin.file:
     src: /opt/nodesmappage/js
     dest: /var/www/html/js
     state: link
 
-- name: link fonts
+- name: Link fonts
   ansible.builtin.file:
     src: /opt/nodesmappage/fonts
     dest: /var/www/html/fonts
     state: link
 
-- name: link icons
+- name: Link icons
   ansible.builtin.file:
     src: /opt/nodesmappage/icons
     dest: /var/www/html/icons
     state: link
 
-- name: link logo
+- name: Link logo
   ansible.builtin.file:
     src: /opt/nodesmappage/logo.svg
     dest: /var/www/html/logo.svg
@@ -64,7 +65,7 @@
     src: index.html.j2
     dest: /var/www/html/index.html
 
-- name: copy generate_ministats Script
+- name: Copy generate_ministats Script
   ansible.builtin.template:
     src: generate_ministats.j2
     dest: /usr/local/bin/generate_ministats
@@ -74,8 +75,8 @@
   ansible.builtin.cron:
     name: generate png's for Gateway Ministats
     job: /usr/local/bin/generate_ministats 2>&1
-    day: '*'
-    hour: '*'
-    minute: '*/5'
+    day: "*"
+    hour: "*"
+    minute: "*/5"
     state: present
     user: root

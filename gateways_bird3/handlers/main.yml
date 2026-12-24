@@ -1,5 +1,5 @@
 ---
-- name: reload bird
+- name: Reload bird
   ansible.builtin.systemd:
     name: bird
     state: reloaded

@@ -5,7 +5,7 @@
     src: yanic.toml.j2
     dest: /etc/yanic/config.toml
   notify:
-    - "restart yanic"
+    - "Restart yanic"
 
 - name: Create yanic webroot directory if not existent
   ansible.builtin.file:
@@ -21,7 +21,7 @@
     owner: yanic
     group: yanic
 
-#- name: Create yanic data directory for each domain if not existent
+# - name: Create yanic data directory for each domain if not existent
 #  file:
 #    path: /var/www/html/data_{{freifunk.kurzname}}d{{item}}
 #    state: directory

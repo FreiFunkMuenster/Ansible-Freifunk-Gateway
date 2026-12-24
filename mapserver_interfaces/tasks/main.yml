@@ -1,7 +1,8 @@
+---
 # install package bridge-utils
-- name: bridge-utils-Paket installieren
+- name: Bridge-utils-Paket installieren
   ansible.builtin.apt:
-    pkg: ['bridge-utils', 'batctl']
+    pkg: ["bridge-utils", "batctl"]
 
 # creating batman interfaces
 - name: Create interfaces - batman file
@@ -9,7 +10,7 @@
     src: "batman.j2"
     dest: "/etc/network/interfaces.d/30_batman.cfg"
   notify:
-    - restart networking
+    - Restart networking
 
 - name: Patch TUNNEL-Executor
   ansible.posix.patch:

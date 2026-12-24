@@ -1,6 +1,6 @@
 ---
-- name: iptables-restore
+- name: Iptables-restore
   ansible.builtin.shell: iptables-restore < /etc/iptables/rules.v4
 
-- name: ip6tables-restore
+- name: Ip6tables-restore
   ansible.builtin.shell: ip6tables-restore < /etc/iptables/rules.v6

@@ -1,3 +1,4 @@
+---
 - name: Install borgbackup from repository
   ansible.builtin.apt:
-    pkg: ['borgbackup', 'pwgen']
+    pkg: ["borgbackup", "pwgen"]

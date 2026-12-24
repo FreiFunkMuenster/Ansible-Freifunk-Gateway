@@ -1,2 +1,4 @@
-- ansible.builtin.pause:
+---
+- name: Vor den Handlern pausieren
+  ansible.builtin.pause:
     prompt: "Pause weil gleich kommen die Handler. :-) Drücke 'ctrl + c' um abzubrechen oder 'Enter' zum weitermachen"

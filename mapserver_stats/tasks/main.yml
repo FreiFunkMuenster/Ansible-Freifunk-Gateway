@@ -1,16 +1,15 @@
 ---
-# configure node-stats for respondd 
+# configure node-stats for respondd
 
 - name: Clone node-stats repo for respondd.
   ansible.builtin.git:
     repo: https://github.com/FreiFunkMuenster/node-stats.git
     dest: /opt/node-stats
     version: glass_link
-    force: yes
+    force: true
 
 - name: Define cron for node-stats.
   ansible.builtin.cron:
     name: "node-stats"
     minute: "*"
     job: "/opt/node-stats/main.py -g /var/www/html/data/raw.json --yanic-raw -c /opt/node-stats/config.json >/dev/null 2>&1"
-
