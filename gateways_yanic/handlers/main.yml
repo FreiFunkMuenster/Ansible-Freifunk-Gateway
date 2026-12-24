@@ -1,5 +1,0 @@
-- name: restart yanic
-  service: 
-    name: yanic.service
-    state: restarted
-

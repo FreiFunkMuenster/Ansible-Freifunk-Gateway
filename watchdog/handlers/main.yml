@@ -1,4 +1,0 @@
-- name: restart watchdog
-  service:
-    name: watchdog
-    state: restarted
