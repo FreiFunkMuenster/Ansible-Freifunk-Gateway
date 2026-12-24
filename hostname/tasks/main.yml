@@ -15,14 +15,12 @@
   ansible.builtin.lineinfile:
     dest: /etc/hosts
     regexp: "^127.0.0.1"
-    line: "127.0.0.1{{ ' ' }}{{ inventory_hostname }}{{ ' ' }}{{ inventory_hostname_short }}.servers.{{ freifunk.domain }}{% if inventory_hostname != inventory_hostname_short
-      %}{{ ' ' }}{{ inventory_hostname_short }}{% endif %}{{ ' ' }}localhost"
+    line: "127.0.0.1\t{{ inventory_hostname }}\t{{ inventory_hostname_short }}.servers.{{ freifunk.domain }}{% if inventory_hostname != inventory_hostname_short %}\t{{ inventory_hostname_short }}{% endif %}\tlocalhost"
     state: present
 
 - name: Hostname für IPv6 in /etc/hosts setzen
   ansible.builtin.lineinfile:
     dest: /etc/hosts
     regexp: "^::1"
-    line: "::1{{ ' ' }}{{ inventory_hostname }}{{ ' ' }}{{ inventory_hostname_short }}.servers.{{ freifunk.domain }}{% if inventory_hostname != inventory_hostname_short
-      %}{{ ' ' }}{{ inventory_hostname_short }}{% endif %}{{ ' ' }}localhost ip6-localhost ip6-loopback"
+    line: "::1\t\t{{ inventory_hostname }}\t{{ inventory_hostname_short }}.servers.{{ freifunk.domain }}{% if inventory_hostname != inventory_hostname_short %}\t{{ inventory_hostname_short }}{% endif %}\tlocalhost ip6-localhost ip6-loopback"
     state: present
