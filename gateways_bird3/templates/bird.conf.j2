@@ -67,7 +67,7 @@ protocol static static_ffnet4 {
 		table ffnet4;
 	};
 {% if ipv4_direkt_ausleiten is defined and ipv4_direkt_ausleiten %}
-	route 0.0.0.0/0 via "{{ ansible_default_ipv4.interface }}";
+	route 0.0.0.0/0 via "{{ ansible_facts.default_ipv4.interface }}";
 {% endif %}
 
 }

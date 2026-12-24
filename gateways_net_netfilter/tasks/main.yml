@@ -9,7 +9,7 @@
 
 - name: Enable nf_conntrack_ipv4 module
   community.general.modprobe: name=nf_conntrack_ipv4 state=present
-  when: ansible_kernel is version_compare('4.19', '<')
+  when: ansible_facts.kernel is version_compare('4.19', '<')
 
 - name: Enable nf_conntrack_ipv4 on system startup
   ansible.builtin.blockinfile:
@@ -17,11 +17,11 @@
     marker: "# {mark} Ansible managed block"
     block: |
       nf_conntrack_ipv4
-  when: ansible_kernel is version_compare('4.19', '<')
+  when: ansible_facts.kernel is version_compare('4.19', '<')
 
 - name: Enable nf_conntrack module
   community.general.modprobe: name=nf_conntrack state=present
-  when: ansible_kernel is version_compare('4.19', '>=')
+  when: ansible_facts.kernel is version_compare('4.19', '>=')
 
 - name: Enable nf_conntrack on system startup
   ansible.builtin.blockinfile:
@@ -29,7 +29,7 @@
     marker: "# {mark} Ansible managed block"
     block: |
       nf_conntrack
-  when: ansible_kernel is version_compare('4.19', '>=')
+  when: ansible_facts.kernel is version_compare('4.19', '>=')
 
 - name: Set nf_conntrack_max to a higher value
   ansible.posix.sysctl: name="net.netfilter.nf_conntrack_max" value=524288 sysctl_set=yes state=present reload=yes sysctl_file=/etc/sysctl.d/ff-netfilter.conf

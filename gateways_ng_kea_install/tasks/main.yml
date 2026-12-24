@@ -1,10 +1,11 @@
 # This role install ISC KEA
 ---
-- name: Install gpg and wget
+- name: Install gpg, wget and python3-debian (needed by deb822_repository)
   ansible.builtin.apt:
     name:
       - "gpg"
       - "wget"
+      - "python3-debian"
     update_cache: true
     cache_valid_time: 1800
     state: present
@@ -15,9 +16,34 @@
     creates: "/usr/share/keyrings/isc-kea-3-0-archive-keyring.gpg"
 
 - name: Add ISC - Internet Systems Consortium / kea repository
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/usr/share/keyrings/isc-kea-3-0-archive-keyring.gpg] https://dl.cloudsmith.io/public/isc/kea-3-0/deb/debian {{ ansible_distribution_release
-      }} main"
+  ansible.builtin.deb822_repository:
+    name: isc-kea-3-0
+    types: deb
+    uris: https://dl.cloudsmith.io/public/isc/kea-3-0/deb/debian
+    suites: "{{ ansible_facts.distribution_release }}"
+    components: main
+    signed_by: /usr/share/keyrings/isc-kea-3-0-archive-keyring.gpg
+  register: kea_repo
+
+# Früher per apt_repository als *.list angelegt, sonst wäre das Repo doppelt eingetragen
+- name: Find old kea repository list files
+  ansible.builtin.find:
+    paths: /etc/apt/sources.list.d
+    patterns: "*.list"
+    contains: 'dl\.cloudsmith\.io/public/isc/kea-3-0'
+  register: kea_old_lists
+
+- name: Remove old kea repository list files
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ kea_old_lists.files }}"
+  register: kea_old_lists_removed
+
+- name: Update apt cache after repository change
+  ansible.builtin.apt:
+    update_cache: true
+  when: kea_repo is changed or kea_old_lists_removed is changed
 
 - name: Install ISC KEA DHCP
   ansible.builtin.apt:

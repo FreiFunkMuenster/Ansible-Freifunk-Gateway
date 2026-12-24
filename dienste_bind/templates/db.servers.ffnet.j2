@@ -1,14 +1,14 @@
 ; zonefile for servers.{{freifunk.kurzname}}.
 $TTL    86400
 @       IN      SOA     {{bind_zonemaster.server}}. {{bind_zonemaster.email}}. (
-                     {{ansible_date_time.epoch}}         ; Serial
+                     {{ansible_facts.date_time.epoch}}         ; Serial
                          604800         ; Refresh
                           86400         ; Retry
                         2419200         ; Expire
                           86400 )       ; Negative Cache TTL
 ;
 @			IN      NS      {{bind.ns_name}}.servers.{{freifunk.kurzname}}.
-{{bind.ns_name}}			IN      A       {{ansible_default_ipv4.address}}
+{{bind.ns_name}}			IN      A       {{ansible_facts.default_ipv4.address}}
 {% for host in groups['gateways'] %}
 {% if hostvars[host].domaenenliste is defined %}
 {% for domaene in hostvars[host].domaenenliste|dictsort %}

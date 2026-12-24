@@ -3,7 +3,7 @@ ziel="/var/www/html/"
 
 config="/etc/vnstat.conf"
 
-interface="{{ansible_default_ipv4.interface}}"
+interface="{{ansible_facts.default_ipv4.interface}}"
 #vnstati -5g -i $interface -o $ziel"vnstat_5mins_.png"  --config $config # 5 minutes ### ERST AB DEB12
 vnstati -vs -i $interface -o $ziel"vnstat_summe_.png"  --config $config # Uebersicht
 vnstati -h  -i $interface -o $ziel"vnstat_stunde.png"  --config $config # stuendlich

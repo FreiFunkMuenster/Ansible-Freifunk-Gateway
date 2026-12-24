@@ -28,7 +28,7 @@
 - name: Prüfe ob ein Swapfile angelegt werden muss
   ansible.builtin.set_fact:
     swapfile_required: true
-  when: swap_minimum_mbyte is defined and swap_minimum_mbyte > 0 and ansible_swaptotal_mb < swap_minimum_mbyte-1
+  when: swap_minimum_mbyte is defined and swap_minimum_mbyte > 0 and ansible_facts.swaptotal_mb < swap_minimum_mbyte-1
 
 - name: Prüfe ob /swap.img bereits benutzt wird
   ansible.builtin.lineinfile:
@@ -56,7 +56,7 @@
   args:
     warn: false
   with_items:
-    - dd if=/dev/zero of=/swap.img bs=1M count={{ swap_minimum_mbyte - ansible_swaptotal_mb }}
+    - dd if=/dev/zero of=/swap.img bs=1M count={{ swap_minimum_mbyte - ansible_facts.swaptotal_mb }}
     - chmod 600 /swap.img
     - mkswap /swap.img
     - swapon /swap.img

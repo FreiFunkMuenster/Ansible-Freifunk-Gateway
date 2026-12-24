@@ -45,7 +45,7 @@
 
 - name: Create Repo on Backuptarget
   ansible.builtin.shell: borg init --encryption=repokey-blake2 \ ssh://{{ item.item.backup_server_user }}@{{ item.item.backup_server }}:{{
-    item.item.backup_server_port }}/./{{ item.item.backup_server_path | default(ansible_hostname + "-bkp") }} \ && touch /root/.repo-{{ item.item.name
+    item.item.backup_server_port }}/./{{ item.item.backup_server_path | default(ansible_facts.hostname + "-bkp") }} \ && touch /root/.repo-{{ item.item.name
     }}-created
   args:
     creates: /root/.repo-{{ item.item.name }}-created

@@ -16,7 +16,7 @@ iface bck-{{host}}
 {% endif %}
 	tunnel-mode gre
 	tunnel-remote {{ hostvars[host].ansible_ssh_host }}
-	tunnel-local {{ ansible_default_ipv4.address }}
+	tunnel-local {{ ansible_facts.default_ipv4.address }}
 	tunnel-ttl 255
 	vrf ffnet
 

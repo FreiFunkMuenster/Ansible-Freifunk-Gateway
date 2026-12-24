@@ -9,10 +9,10 @@
     repo: "{{ item }}"
     state: present
   with_items:
-    - "deb http://ppa.launchpad.net/mumble/release/ubuntu {{ ansible_distribution_release }} main"
-    - "deb-src http://ppa.launchpad.net/mumble/release/ubuntu {{ ansible_distribution_release }} main"
-    - "deb http://ppa.launchpad.net/mumble/snapshot/ubuntu {{ ansible_distribution_release }} main"
-    - "deb-src http://ppa.launchpad.net/mumble/snapshot/ubuntu {{ ansible_distribution_release }} main"
+    - "deb http://ppa.launchpad.net/mumble/release/ubuntu {{ ansible_facts.distribution_release }} main"
+    - "deb-src http://ppa.launchpad.net/mumble/release/ubuntu {{ ansible_facts.distribution_release }} main"
+    - "deb http://ppa.launchpad.net/mumble/snapshot/ubuntu {{ ansible_facts.distribution_release }} main"
+    - "deb-src http://ppa.launchpad.net/mumble/snapshot/ubuntu {{ ansible_facts.distribution_release }} main"
 
 - name: Install Mumble-Server
   ansible.builtin.apt:

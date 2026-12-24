@@ -33,7 +33,7 @@ server {
         include uwsgi_params;
     }
 
-{% if ansible_distribution_version == '16.04' %}
+{% if ansible_facts.distribution_version == '16.04' %}
     # Proxy for graphite content
     location /content/ {
         alias /usr/share/graphite-web/static/;

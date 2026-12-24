@@ -1,6 +1,6 @@
 $TTL    86400
 @       IN      SOA     {{bind_zonemaster.server}}. {{bind_zonemaster.email}}. (
-                     {{ansible_date_time.epoch}}         ; Serial
+                     {{ansible_facts.date_time.epoch}}         ; Serial
                          604800         ; Refresh
                           86400         ; Retry
                         2419200         ; Expire

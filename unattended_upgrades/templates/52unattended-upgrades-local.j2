@@ -5,7 +5,7 @@
 #clear Unattended-Upgrade::Origins-Pattern;
 #clear Unattended-Upgrade::Allowed-Origins;
 Unattended-Upgrade::Origins-Pattern {
-{% if ansible_distribution == 'Ubuntu' %}
+{% if ansible_facts.distribution == 'Ubuntu' %}
 {% if _uu.include_security %}
         "origin=${distro_id},archive=${distro_codename}-security";
         "origin=${distro_id}ESM,archive=${distro_codename}-infra-security";
