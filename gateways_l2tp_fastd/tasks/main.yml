@@ -1,12 +1,12 @@
 ---
 - name: install fastd (vpn daemon) and haveged (entropy daemon)
-  apt:
+  ansible.builtin.apt:
     pkg: ['fastd', 'haveged']
     update_cache: yes
     state: present
 
 - name: Get all enabled fastd instances
-  shell: |
+  ansible.builtin.shell: |
     set -o pipefail
     /bin/ls -1 /etc/systemd/system/multi-user.target.wants/fastd@*.service | sed 's/.*fastd@\([0-9]*\)\.service/\1/'
   args:
@@ -17,7 +17,7 @@
   register: _fastd_domain_instances
 
 - name: Get all fastd configs
-  shell: |
+  ansible.builtin.shell: |
     set -o pipefail
     /bin/ls -1 /etc/fastd/
   args:
@@ -28,7 +28,7 @@
   register: _fastd_domain_configs
 
 - name: Stop and disable obsolete fastd instances
-  service:
+  ansible.builtin.service:
     name: "fastd@{{ item }}.service"
     enabled: no
     state: stopped
@@ -36,26 +36,26 @@
   when: domaenenliste is defined and item not in domaenenliste
 
 - name: remove obsolete fastd configs
-  file:
+  ansible.builtin.file:
     path: /etc/fastd/{{ item }}
     state: absent
   with_items: "{{ _fastd_domain_configs.stdout_lines }}"
   when: domaenenliste is defined and item not in domaenenliste
 
 - name: create config directories
-  file:
+  ansible.builtin.file:
     path: /etc/fastd/{{ item.key }}
     state: directory
   with_dict: "{{ domaenenliste }}"
 
 - name: create keys directories
-  file:
+  ansible.builtin.file:
     path: /etc/fastd/{{ item.key }}/keys
     state: directory
   with_dict: "{{ domaenenliste }}"
 
 - name: write private key to keyfile
-  template:
+  ansible.builtin.template:
     src: secret.key.j2
     dest: /etc/fastd/{{ item.key }}/keys/secret.key
     owner: root
@@ -68,19 +68,19 @@
   with_dict: "{{ domaenenliste }}"
 
 - name: create dummy peer directory
-  file:
+  ansible.builtin.file:
     path: /etc/fastd/{{ item.key }}/peers
     state: directory
   with_dict: "{{ domaenenliste }}"
 
 - name: create dummy peer
-  template:
+  ansible.builtin.template:
     src: dummy.j2
     dest: /etc/fastd/{{ item.key }}/peers/dummy
   with_dict: "{{ domaenenliste }}"
 
 - name: create config
-  template:
+  ansible.builtin.template:
     src: fastd.conf.j2
     dest: /etc/fastd/{{ item.key }}/fastd.conf
   notify:
@@ -88,28 +88,28 @@
   with_dict: "{{ domaenenliste }}"
 
 - name: create verify directory
-  file:
+  ansible.builtin.file:
     path: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/
     state: directory
 
 - name: create verify script (blacklisting)
-  template:
+  ansible.builtin.template:
     src: blacklist.sh.j2
     dest: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/blacklist.sh
 
 - name: check if global blacklist exists
-  stat:
+  ansible.builtin.stat:
     path: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/blacklist
   register: blacklist_file
 
 - name: create global blacklist file (if not exists)
-  file:
+  ansible.builtin.file:
     path: /var/freifunk/gateway-{{ freifunk.kurzname }}/fastd/blacklist
     state: touch
   when: not blacklist_file.stat.exists
 
 - name: status.pl nach /root kopieren
-  copy:
+  ansible.builtin.copy:
     src: status.pl
     dest: /root/status.pl
     owner: root
@@ -117,13 +117,13 @@
     mode: 0755
 
 - name: create folder for fastd@ service file
-  file:
+  ansible.builtin.file:
     path: /etc/systemd/system/fastd@.service.d
     state: directory
     mode: 0755
 
 - name: override fastd@ service
-  template:
+  ansible.builtin.template:
     src: fastd@.service.override.j2
     dest: /etc/systemd/system/fastd@.service.d/ansible-managed.conf
   register: _domain_fastd_systemd
@@ -131,13 +131,13 @@
     - reread systemd configs
 
 - name: create folder for haveged service override file
-  file:
+  ansible.builtin.file:
     path: /etc/systemd/system/haveged.service.d
     state: directory
     mode: 0755
 
 - name: override haveged service
-  template:
+  ansible.builtin.template:
     src: haveged.service.override.j2
     dest: /etc/systemd/system/haveged.service.d/ansible-managed.conf
   register: _domain_fastd_systemd
@@ -145,7 +145,7 @@
     - reread systemd configs
 
 - name: enable fastd for each domain
-  systemd:
+  ansible.builtin.systemd:
     name: fastd@{{ item.key }}
     enabled: yes
     masked: no

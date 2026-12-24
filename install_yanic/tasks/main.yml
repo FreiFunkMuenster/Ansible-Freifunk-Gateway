@@ -44,18 +44,18 @@
   when: not yanic_bin.stat.exists
 
 - name: Setup systemd service
-  template:
+  ansible.builtin.template:
     src: yanic.service.j2
     dest: /lib/systemd/system/yanic.service
   register: yanicservice
 
 - name: daemon-reload to activate yanic service
-  systemd:
+  ansible.builtin.systemd:
     daemon_reload: yes
   when: yanicservice.changed
 
 - name: enable service yanic and ensure it is not masked
-  systemd:
+  ansible.builtin.systemd:
     enabled: yes
     masked: no
     name: yanic

@@ -2,7 +2,7 @@
 # Allgemeine Konfigurationen für alle Server
 
 - name: Enable syntax highlighting in vim by default
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: ~/.vimrc
     regexp: '^syntax '
     line: 'syntax on'
@@ -12,26 +12,26 @@
     create: yes
 
 - name: Update .bash_profile file
-  template:
+  ansible.builtin.template:
     src: bash_profile.j2
     dest: ~/.bash_profile
 
 - name: Flush all handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Eventuelles CDROM-Repo von der Installation entfernen
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/apt/sources.list
     state: absent
     regexp: 'cdrom'
 
 - name: Prüfe ob ein Swapfile angelegt werden muss
-  set_fact:
+  ansible.builtin.set_fact:
     swapfile_required: true
   when: swap_minimum_mbyte is defined and swap_minimum_mbyte > 0 and ansible_swaptotal_mb < swap_minimum_mbyte-1
 
 - name: Prüfe ob /swap.img bereits benutzt wird
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /proc/swaps
     regexp: "^/swap.img\\s"
     state: absent
@@ -41,17 +41,17 @@
   when: swapfile_required is defined
 
 - name: Deaktiviere Swap auf /swap.img
-  command:
+  ansible.builtin.command:
     cmd: "swapoff /swap.img"
   when: swapfile_required is defined and swapfile_in_use.found
 
 - name: Ermittle erneut die aktuelle Größe des verfügbaren Swaps
-  setup:
+  ansible.builtin.setup:
     filter: ansible_swaptotal_mb
   when: swapfile_required is defined and swapfile_in_use.found
 
 - name: Lege Swapfile an
-  command:
+  ansible.builtin.command:
     cmd: "{{ item }}"
   args:
     warn: false
@@ -63,71 +63,71 @@
   when: swapfile_required is defined
 
 - name: Trage Swapfile in /etc/fstab ein
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /etc/fstab
     line: "/swap.img none swap sw 0 0"
   when: swapfile_required is defined
 
 - name: install common packages
-  apt:
+  ansible.builtin.apt:
     name: ['vim', 'wget', 'vnstat', 'tmux', 'pastebinit', 'htop', 'jnettop', 'iotop', 'tcpdump', 'screen', 'strace', 'socat', 'dnsutils', 'host', 
     'apt-transport-https', 'tshark', 'dwdiff', 'molly-guard', 'git', 'iperf3', 'mtr-tiny', 'dhcpdump', 'dhcping', 'irqbalance', 'build-essential', 'ethtool']
     update_cache: yes
 
 - name: uninstall unneeded packages
-  apt:
+  ansible.builtin.apt:
     pkg: ['rpcbind']
     update_cache: yes
     state: absent
 
 - name: Unterstützung für deutsche Sprache aktivieren
-  locale_gen: name=de_DE.UTF-8 state=present
+  community.general.locale_gen: name=de_DE.UTF-8 state=present
 
 - name: "Get all files in /etc/logrotate.d/"
-  raw: find /etc/logrotate.d/ -type f
+  ansible.builtin.raw: find /etc/logrotate.d/ -type f
   register: logrotate_files
   check_mode: no
   changed_when: False
 
 - name: "Update logrotate cycle in /etc/logrotate.d/"
-  replace:
+  ansible.builtin.replace:
     dest: "{{ item }}"
     regexp: 'daily|weekly|monthly'
     replace: '{{ logrotate.cycle }}'
   with_items: "{{ logrotate_files.stdout_lines }}"
 
 - name: "Update logrotate count in /etc/logrotate.d/"
-  replace:
+  ansible.builtin.replace:
     dest: "{{ item }}"
     regexp: 'rotate[ \t]+[0-9]+'
     replace: 'rotate {{ logrotate.count }}'
   with_items: "{{ logrotate_files.stdout_lines }}"
 
 - name: Logrotate Rotationszyklus und Anzahl anpassen
-  template:
+  ansible.builtin.template:
     src: logrotate.conf.j2
     dest: /etc/logrotate.conf
   when: logrotate is defined
 
 - name: Logrotate konfigurieren für btmp
-  template:
+  ansible.builtin.template:
     src: logrotate-btmp.j2
     dest: /etc/logrotate.d/btmp
   when: logrotate is defined
 
 - name: Logrotate konfigurieren für wtmp
-  template:
+  ansible.builtin.template:
     src: logrotate-wtmp.j2
     dest: /etc/logrotate.d/wtmp
   when: logrotate is defined
 
 - name: Prüfe ob journald benutzt wird
-  stat:
+  ansible.builtin.stat:
     path: /etc/systemd/journald.conf
   register: journald_conf
 
 - name: journald-Logging zeitlich beschränken
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/systemd/journald.conf
     regexp: "^[#]?MaxRetentionSec"
     line: "MaxRetentionSec={{ logrotate.cycle | lower | replace('daily',1) | replace('weekly',7) | replace('monthly',30) | replace('yearly',365) | int * logrotate.count | int }}day"
@@ -135,7 +135,7 @@
   notify: restart journald
 
 - name: vnstat Bandbreiten limit auf 1000 Mbit erhöhen.
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/vnstat.conf
     regexp: "^MaxBandwidth"
     line: "MaxBandwidth 1000"

@@ -1,21 +1,21 @@
 - name: install curl
-  apt:
+  ansible.builtin.apt:
     pkg: ['curl']
     state: present
 
 - name: check if patchmon-agent is already enrolled
-  stat:
+  ansible.builtin.stat:
     path: /etc/patchmon/credentials.yml
   register: patchmon_credentials
 
 - name: read machine-id
-  slurp:
+  ansible.builtin.slurp:
     src: /etc/machine-id
   register: patchmon_machine_id
   when: not patchmon_credentials.stat.exists
 
 - name: enroll host at patchmon server
-  uri:
+  ansible.builtin.uri:
     url: "{{ patchmon.server }}/api/v1/auto-enrollment/enroll"
     method: POST
     headers:
@@ -31,7 +31,7 @@
   when: not patchmon_credentials.stat.exists and not ansible_check_mode
 
 - name: install patchmon-agent
-  shell: >
+  ansible.builtin.shell: >
     curl -s "{{ patchmon.server }}/api/v1/hosts/install"
     -H "X-API-ID: {{ patchmon_enroll.json.host.api_id }}"
     -H "X-API-KEY: {{ patchmon_enroll.json.host.api_key }}"
@@ -42,7 +42,7 @@
   when: not patchmon_credentials.stat.exists and not ansible_check_mode
 
 - name: start and enable patchmon-agent
-  service:
+  ansible.builtin.service:
     name: patchmon-agent
     state: started
     enabled: yes

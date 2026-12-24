@@ -1,28 +1,28 @@
 ---
 - name: install figlet and lsb-release
-  apt:
+  ansible.builtin.apt:
     pkg: [ 'figlet', 'lsb-release' ]
     state: present
 
 - name: check figlet
-  stat: 
+  ansible.builtin.stat: 
     path: /usr/bin/figlet
   register: figlet_stat
 
 - name: figlet name
-  command: /usr/bin/figlet -c -w 50 {{ freifunk.kurzname }}
+  ansible.builtin.command: /usr/bin/figlet -c -w 50 {{ freifunk.kurzname }}
   register: figlethost
   check_mode: no
   when: figlet_stat.stat.exists
   changed_when: False
 
 - name: Create /etc/update-motd.d/ directory if not existent
-  file:
+  ansible.builtin.file:
     path: /etc/update-motd.d
     state: directory
 
 - name: Disable default motd if necessary
-  file:
+  ansible.builtin.file:
     path: /etc/update-motd.d/{{ item }}
     state: absent
   with_items:
@@ -30,18 +30,18 @@
     - 10-help-text
 
 - name: create motd update script
-  template: 
+  ansible.builtin.template: 
     src: 99-custom.j2 
     dest: /etc/update-motd.d/99-custom
     mode: "u+rwx,g+rx,o+rx"
 
 - name: get /etc/motd state
-  stat: 
+  ansible.builtin.stat: 
     path: /etc/motd
   register: motd_stat
 
 - name: remove /etc/motd
-  file:
+  ansible.builtin.file:
     path: /etc/motd
     state: absent
   when: motd_stat.stat.exists and motd_stat.stat.islnk == False

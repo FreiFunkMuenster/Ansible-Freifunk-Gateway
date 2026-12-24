@@ -1,5 +1,5 @@
 ---
 - name: restart mumble
-  service: 
+  ansible.builtin.service: 
     name: mumble-server
     state: restarted

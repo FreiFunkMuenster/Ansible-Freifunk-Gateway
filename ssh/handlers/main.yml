@@ -1,9 +1,9 @@
 - name: reload sshd
-  systemd:
+  ansible.builtin.systemd:
     name: ssh
     state: reloaded
 
 - name: restart journald
-  systemd:
+  ansible.builtin.systemd:
     name: systemd-journald
     state: restarted

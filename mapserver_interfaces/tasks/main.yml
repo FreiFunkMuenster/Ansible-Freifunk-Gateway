@@ -1,11 +1,11 @@
 # install package bridge-utils
 - name: bridge-utils-Paket installieren
-  apt:
+  ansible.builtin.apt:
     pkg: ['bridge-utils', 'batctl']
 
 # creating batman interfaces
 - name: Create interfaces - batman file
-  template:
+  ansible.builtin.template:
     src: "batman.j2"
     dest: "/etc/network/interfaces.d/30_batman.cfg"
   notify:

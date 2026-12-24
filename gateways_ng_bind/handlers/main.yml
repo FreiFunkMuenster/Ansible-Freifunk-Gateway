@@ -1,8 +1,8 @@
 ---
 - name: reread systemd configs
-  systemd:
+  ansible.builtin.systemd:
     daemon_reload: yes
 
 - name: restart bind9
-  service: name=bind9 state=restarted
+  ansible.builtin.service: name=bind9 state=restarted
 

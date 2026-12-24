@@ -1,6 +1,6 @@
 ---
 - name: Create timer drop-in directories
-  file:
+  ansible.builtin.file:
     path: "/etc/systemd/system/{{ item }}.timer.d"
     state: directory
     mode: "0755"
@@ -10,7 +10,7 @@
   when: _uu.enabled
 
 - name: Configure apt-daily.timer
-  template:
+  ansible.builtin.template:
     src: apt-timer-override.conf.j2
     dest: /etc/systemd/system/apt-daily.timer.d/override.conf
     mode: "0644"
@@ -22,7 +22,7 @@
     - restart apt timers
 
 - name: Configure apt-daily-upgrade.timer
-  template:
+  ansible.builtin.template:
     src: apt-timer-override.conf.j2
     dest: /etc/systemd/system/apt-daily-upgrade.timer.d/override.conf
     mode: "0644"
@@ -34,7 +34,7 @@
     - restart apt timers
 
 - name: Remove timer drop-ins
-  file:
+  ansible.builtin.file:
     path: "/etc/systemd/system/{{ item }}.timer.d/override.conf"
     state: absent
   loop:
@@ -44,7 +44,7 @@
   notify: reload apt timers
 
 - name: Make sure apt timers are enabled and running
-  systemd:
+  ansible.builtin.systemd:
     name: "{{ item }}"
     enabled: yes
     state: started

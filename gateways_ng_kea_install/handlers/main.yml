@@ -1,8 +1,8 @@
 ---
 - name: Reload systemd
-  command: systemctl daemon-reload
+  ansible.builtin.command: systemctl daemon-reload
 
 - name: Restart isc-kea-dhcp4-server
-  service:
+  ansible.builtin.service:
     name: isc-kea-dhcp4-server
     state: restarted

@@ -1,7 +1,7 @@
 # Store Repokey on remote host
 ## If required repokey is not in inventory:  Create one on remote host and copy it back to the ansible controller
 - name: Generate new repokey on remote host
-  shell: |
+  ansible.builtin.shell: |
     set -o pipefail
     pwgen -C 32 1 > /root/backup-{{ item.name }}.repokey
   args:
@@ -11,7 +11,7 @@
   when: item.backup_server_passphrase is undefined
 
 - name: Copy repokeys from remote host to Ansible controller
-  fetch:
+  ansible.builtin.fetch:
     src: /root/backup-{{ item.name }}.repokey
     dest: keyfiles/borg/{{ inventory_hostname }}-{{ item.name }}.repokey
     flat: yes
@@ -20,7 +20,7 @@
 
 ## If required repokey is in inventory: Store it on the remote host
 - name: Store repokey from inventory on remote host
-  copy:
+  ansible.builtin.copy:
     content: "{{ item.backup_server_passphrase }}"
     dest: /root/backup-{{ item.name }}.repokey
   with_items: '{{ borg_backups }}'
@@ -29,21 +29,21 @@
 ##
 
 - name: Adjust permissions of repokeys
-  file:
+  ansible.builtin.file:
     path: /root/backup-{{ item.name }}.repokey
     mode: 0600
   with_items: '{{ borg_backups }}'
   ignore_errors: '{{ ansible_check_mode }}'
 
 - name: Get repokeys from remote host
-  slurp:
+  ansible.builtin.slurp:
     src: /root/backup-{{ item.name }}.repokey
   register: repokey
   with_items: '{{ borg_backups }}'
   ignore_errors: '{{ ansible_check_mode }}'
 
 - name: Create Repo on Backuptarget
-  shell: borg init --encryption=repokey-blake2 \
+  ansible.builtin.shell: borg init --encryption=repokey-blake2 \
            ssh://{{ item.item.backup_server_user }}@{{ item.item.backup_server }}:{{ item.item.backup_server_port }}/./{{ item.item.backup_server_path | default(ansible_hostname + "-bkp") }} \
            && touch /root/.repo-{{ item.item.name }}-created
   args:
@@ -56,11 +56,11 @@
   ignore_errors: '{{ ansible_check_mode }}'
 
 - name: Create backup scripts
-  template: src=backup.j2 dest=/usr/bin/backup-{{ item.name }} mode=0700
+  ansible.builtin.template: src=backup.j2 dest=/usr/bin/backup-{{ item.name }} mode=0700
   with_items: '{{ borg_backups }}'
 
 - name: Create cronjobs
-  cron:
+  ansible.builtin.cron:
     name: borg backup-{{ item.name }}
     job: /usr/bin/backup-{{ item.name }} >> /var/log/backup-{{ item.name }}.log 2>&1
     day: '*'
@@ -71,7 +71,7 @@
   with_items: '{{ borg_backups }}'
 
 - name: Configure logrotate
-  template:
+  ansible.builtin.template:
     src: logrotate-borgbackup.j2
     dest: /etc/logrotate.d/borgbackup-cron-{{ item.name }}
   with_items: '{{ borg_backups }}'

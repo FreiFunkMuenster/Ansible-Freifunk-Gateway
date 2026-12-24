@@ -1,7 +1,7 @@
 ---
 
 - name: status-script
-  copy:
+  ansible.builtin.copy:
     src: "status"
     dest: "/usr/local/bin/status"
     mode: '0700'

@@ -1,4 +1,4 @@
 ---
 - name: restart collectd
-  service: name=collectd state=restarted
+  ansible.builtin.service: name=collectd state=restarted
 

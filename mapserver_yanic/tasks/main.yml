@@ -1,21 +1,21 @@
 ---
 
 - name: Config Yanic
-  template:
+  ansible.builtin.template:
     src: yanic.toml.j2
     dest: /etc/yanic/config.toml
   notify:
     - "restart yanic"
 
 - name: Create yanic webroot directory if not existent
-  file:
+  ansible.builtin.file:
     path: /var/www/html/
     state: directory
     owner: yanic
     group: yanic
 
 - name: Create yanic data directory if not existent
-  file:
+  ansible.builtin.file:
     path: /var/www/html/data
     state: directory
     owner: yanic

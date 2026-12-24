@@ -1,2 +1,2 @@
 - name: reload-or-restart isc-kea-dhcp4-server.service
-  shell: systemctl reload-or-restart isc-kea-dhcp4-server.service
+  ansible.builtin.shell: systemctl reload-or-restart isc-kea-dhcp4-server.service

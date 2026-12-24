@@ -1,13 +1,13 @@
 ---
 
 - name: Install bird3
-  apt:
+  ansible.builtin.apt:
     name: bird3
     state: present
 
 
 - name: configure bird.conf
-  template:
+  ansible.builtin.template:
     src: bird.conf.j2
     dest: /etc/bird/bird.conf
     owner: bird

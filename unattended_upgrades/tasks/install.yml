@@ -1,6 +1,6 @@
 ---
 - name: Install unattended-upgrades package
-  apt:
+  ansible.builtin.apt:
     pkg: unattended-upgrades
     state: present
     update_cache: yes

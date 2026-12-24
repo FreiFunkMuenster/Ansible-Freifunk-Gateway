@@ -2,7 +2,7 @@
 ---
 
 - name: check whether isc-dhcp-server.service is running
-  shell: "systemctl status isc-dhcp-server.service"
+  ansible.builtin.shell: "systemctl status isc-dhcp-server.service"
   register: _isc_dhcp_status
   failed_when:  False
   changed_when: False
@@ -10,7 +10,7 @@
   when: domaenenliste is defined
 
 - name: check whether isc-dhcp-server.service is enabled
-  shell: "systemctl is-enabled isc-dhcp-server.service"
+  ansible.builtin.shell: "systemctl is-enabled isc-dhcp-server.service"
   register: _isc_dhcp_enabled
   failed_when:  False
   changed_when: False
@@ -18,7 +18,7 @@
   when: domaenenliste is defined
 
 - name: stop isc-dhcp
-  service:
+  ansible.builtin.service:
     name: isc-dhcp-server
     state: stopped
   when:
@@ -26,7 +26,7 @@
     - _isc_dhcp_status.rc == 0
 
 - name: disable isc-dhcp
-  service:
+  ansible.builtin.service:
     name: isc-dhcp-server
     enabled: no
   when:
@@ -34,7 +34,7 @@
     - _isc_dhcp_enabled.rc == 0
 
 - name: create /etc/kea/kea.conf
-  template:
+  ansible.builtin.template:
     src: keav4.conf.j2
     dest: /etc/kea/kea-dhcp4.conf
   notify:

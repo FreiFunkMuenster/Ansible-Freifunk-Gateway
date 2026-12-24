@@ -3,7 +3,7 @@
 
 # create file for gre interfaces
 - name: Create interfaces - inter_gretap file
-  template: src="gretap.j2" dest="/etc/network/interfaces.d/25_gretap.cfg"
+  ansible.builtin.template: src="gretap.j2" dest="/etc/network/interfaces.d/25_gretap.cfg"
   register: templating_result
   notify:
     - restart networking
@@ -11,7 +11,7 @@
 
 #append line in interfaces file for reading additional config files
 - name: let read interfaces from interfaces
-  lineinfile: dest="/etc/network/interfaces" line="source-directory /etc/network/interfaces.d/"
+  ansible.builtin.lineinfile: dest="/etc/network/interfaces" line="source-directory /etc/network/interfaces.d/"
   notify:
     - restart networking
   when: domaenenliste is defined

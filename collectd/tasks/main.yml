@@ -2,7 +2,7 @@
 # Collectd-Daemon für Gateway-Server
 
 - name: Install required packages
-  apt:
+  ansible.builtin.apt:
     name:
       - collectd
     state: present
@@ -10,90 +10,90 @@
     cache_valid_time: 3600
 
 - name: Enable collectd
-  service:
+  ansible.builtin.service:
     name: collectd
     enabled: yes
   notify: restart collectd
 
 - name: Create config directory
-  file:
+  ansible.builtin.file:
     path: /etc/collectd
     state: directory
   notify: restart collectd
 
 - name: Deploy collectd.conf
-  template:
+  ansible.builtin.template:
     src: collectd.conf.j2
     dest: /etc/collectd/collectd.conf
   notify: restart collectd
 
 - name: Deploy collection.conf
-  template:
+  ansible.builtin.template:
     src: collection.conf.j2
     dest: /etc/collectd/collection.conf
   notify: restart collectd
 
 - name: Deploy filters.conf
-  template:
+  ansible.builtin.template:
     src: filters.conf.j2
     dest: /etc/collectd/filters.conf
   notify: restart collectd
 
 - name: Deploy thresholds.conf
-  template:
+  ansible.builtin.template:
     src: thresholds.conf.j2
     dest: /etc/collectd/thresholds.conf
   notify: restart collectd
 
 - name: Create plugins directory
-  file:
+  ansible.builtin.file:
     path: /opt/collectd-python
     state: directory
   notify: restart collectd
 
 - name: Add type for Kea DHCP stats to types.db
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /usr/share/collectd/types.db
     regexp: "^kea_leases"
     line: "kea_leases             total-addresses:GAUGE:0:U, assigned-addresses:GAUGE:0:U, declined-addresses:GAUGE:0:U, declined-reclaimed-addresses:GAUGE:0:U, reclaimed-leases:GAUGE:0:U, active-leases:GAUGE:0:U"
   notify: restart collectd
 
 - name: Add type for L2TP stats to types.db
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /usr/share/collectd/types.db
     regexp: "^if_count"
     line: "if_count                value:GAUGE:0:U"
   notify: restart collectd
 
 - name: Deploy l2tp.py (collectd plugin)
-  template:
+  ansible.builtin.template:
     src: l2tp.py.j2
     dest: /opt/collectd-python/l2tp.py
   when: collectd.collect_l2tp and domaenenliste is defined
   notify: restart collectd
 
 - name: Deploy fastd.py
-  template:
+  ansible.builtin.template:
     src: fastd.py.j2
     dest: /opt/collectd-python/fastd.py
   when: collectd.collect_fastd
   notify: restart collectd
 
 - name: Deploy kea.py
-  template:
+  ansible.builtin.template:
     src: kea.py.j2
     dest: /opt/collectd-python/kea.py
   when: collectd.collect_dhcp and domaenenliste is defined
   notify: restart collectd
 
 - name: Deploy ipv4ipv6.py
-  template:
+  ansible.builtin.template:
     src: ipv4ipv6.py.j2
     dest: /opt/collectd-python/ipv4ipv6.py
   notify: restart collectd
 
 - name: Deploy sysctl.py
-  template:
+  ansible.builtin.template:
     src: sysctl.py.j2
     dest: /opt/collectd-python/sysctl.py
   notify: restart collectd

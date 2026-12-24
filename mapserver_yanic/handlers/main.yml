@@ -1,5 +1,5 @@
 - name: restart yanic
-  service: 
+  ansible.builtin.service: 
     name: yanic.service
     state: restarted
 

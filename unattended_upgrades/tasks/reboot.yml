@@ -1,6 +1,6 @@
 ---
 - name: Let restart server once a week but not all at the same time
-  cron:
+  ansible.builtin.cron:
     name: weekly restart
     weekday: "{{ (_uu_seed | int - 2) % 7 }}"
     hour: "3"
@@ -9,7 +9,7 @@
   when: _uu.enabled and _uu.reboot_mode == 'cron_weekly'
 
 - name: Remove weekly restart cronjob
-  cron:
+  ansible.builtin.cron:
     name: weekly restart
     state: absent
   when: not (_uu.enabled and _uu.reboot_mode == 'cron_weekly')

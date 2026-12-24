@@ -1,8 +1,8 @@
 ---
-- import_tasks: config.yml
+- ansible.builtin.import_tasks: config.yml
   tags: always
 
-- import_tasks: install.yml
-- import_tasks: apt_conf.yml
-- import_tasks: timers.yml
-- import_tasks: reboot.yml
+- ansible.builtin.import_tasks: install.yml
+- ansible.builtin.import_tasks: apt_conf.yml
+- ansible.builtin.import_tasks: timers.yml
+- ansible.builtin.import_tasks: reboot.yml

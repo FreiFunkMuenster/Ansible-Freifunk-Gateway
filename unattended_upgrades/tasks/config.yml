@@ -1,10 +1,10 @@
 ---
 - name: Merge unattended_upgrades config with defaults
-  set_fact:
+  ansible.builtin.set_fact:
     _uu: "{{ unattended_upgrades_defaults | combine(unattended_upgrades | default({}), recursive=True) }}"
 
 - name: Check unattended_upgrades config
-  assert:
+  ansible.builtin.assert:
     that:
       - (unattended_upgrades | default({})) is mapping
       - (unattended_upgrades | default({})).keys() | list | difference(unattended_upgrades_defaults.keys() | list) | length == 0
@@ -21,14 +21,14 @@
 
 # Seed für gestaffelte Zeiten: vm_id, sonst stabiler Hash des Hostnamens
 - name: Warn about missing vm_id
-  debug:
+  ansible.builtin.debug:
     msg: "vm_id ist nicht definiert, Reboot-Zeiten werden aus dem Hostnamen abgeleitet."
   when:
     - vm_id is not defined
     - _uu.reboot_mode != 'none'
 
 - name: Set staggering seed and reboot time
-  set_fact:
+  ansible.builtin.set_fact:
     _uu_seed: "{{ vm_id | int if vm_id is defined else (inventory_hostname | hash('md5'))[:4] | int(base=16) }}"
     _uu_reboot_time: >-
       {{ _uu.reboot_time if _uu.reboot_time | length > 0

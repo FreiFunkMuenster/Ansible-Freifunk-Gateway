@@ -32,7 +32,7 @@
 #    update: false
 
 - name: Deploy domainspecific site config
-  template:
+  ansible.builtin.template:
     src: dom.conf.j2
     dest: "/root/gits/site-ffmsl/domains/ffmsd{{item[0]}}.conf"
   with_items:
